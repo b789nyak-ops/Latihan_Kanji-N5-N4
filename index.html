@@ -5877,81 +5877,6 @@ function startQuiz() {
   renderQuizQuestion();
 }
 
-    
-// Mesin pencari pengecoh mirip (dipakai ulang untuk semua kuis & ujian)
-function getSmartDistractors(item, count = 3) {
-    const candidates = masterData.filter(x => x.kanji !== item.kanji && x.meaning !== item.meaning);
-
-    // 1. Ambil huruf Kanji dari soal (misal: 卒業式 -> ['卒', '業', '式'])
-    const itemKanjis = (item.kanji.match(/[\u4e00-\u9faf]/g) || []);
-    // 2. Ambil kata pertama pada arti Indonesia (misal: "Upacara Kelulusan" -> "upacara")
-    const firstWordId = (item.meaning || '').trim().split(/[\s\/,(]+/)[0].toLowerCase();
-    // 3. Deteksi kelas kata (Kata Kerja vs Kata Benda/Sifat)
-    const isIndoVerb = /^(me|mem|men|meng|meny|ber|di|ter)[a-z]+/i.test(firstWordId);
-
-    const scored = candidates.map(x => {
-        let score = 0;
-
-        // Poin +12: Punya huruf Kanji yang sama (misal: 卒業式 vs 結婚式 sama-sama berakhiran 式)
-        const xKanjis = (x.kanji.match(/[\u4e00-\u9faf]/g) || []);
-        if (itemKanjis.some(k => xKanjis.includes(k))) score += 12;
-
-        // Poin +10: Kata depan arti sama (misal: sesama "Upacara ..." atau sesama "Hari ...")
-        const xFirstWord = (x.meaning || '').trim().split(/[\s\/,(]+/)[0].toLowerCase();
-        if (firstWordId.length >= 3 && firstWordId === xFirstWord) score += 10;
-
-        // Poin +8: Sama-sama Kata Kerja atau sama-sama bukan Kata Kerja
-        const xIsVerb = /^(me|mem|men|meng|meny|ber|di|ter)[a-z]+/i.test(xFirstWord);
-        if (isIndoVerb === xIsVerb) score += 8;
-
-        // Poin +6: Kategori topik sama
-        if (item.category && x.category === item.category) score += 6;
-
-        // Poin +4: Akhiran bunyi romaji mirip (misal: -shiki, -masu, -ru, -i)
-        const r1 = (item.romaji || '').toLowerCase();
-        const r2 = (x.romaji || '').toLowerCase();
-        if (r1.length >= 4 && r2.length >= 4 && r1.slice(-3) === r2.slice(-3)) score += 4;
-
-        return { item: x, score, rand: Math.random() };
-    });
-
-    // Urutkan dari pengecoh yang paling mirip
-    scored.sort((a, b) => (b.score - a.score) || (a.rand - b.rand));
-
-    // Ambil 8 kandidat paling menjebak teratas lalu pilih 3 secara acak agar bervariasi
-    const topPool = scored.slice(0, Math.max(count * 3, 8)).map(s => s.item);
-    const selected = [];
-    const usedMeanings = new Set([item.meaning]);
-
-    for (const cand of shuffle(topPool)) {
-        if (!usedMeanings.has(cand.meaning)) {
-            usedMeanings.add(cand.meaning);
-            selected.push(cand);
-            if (selected.length === count) break;
-        }
-    }
-
-    if (selected.length < count) {
-        for (const s of scored) {
-            if (!usedMeanings.has(s.item.meaning)) {
-                usedMeanings.add(s.item.meaning);
-                selected.push(s.item);
-                if (selected.length === count) break;
-            }
-        }
-    }
-
-    return selected;
-}
-
-function renderQuizQuestion() {
-    const item = quizData[currentQuizIdx];
-    document.getElementById('quizProgressText').innerText = `Soal ${currentQuizIdx + 1} / ${quizData.length}`;
-    document.getElementById('quizKanji').innerHTML = formatItemWithKana(item);
-
-    const feedback = document.getElementById('quizFeedback');
-    feedback.innerHTML = '';
-    
 // Mesin pencari pengecoh mirip (dipakai ulang untuk semua kuis & ujian)
 function getSmartDistractors(item, count = 3) {
   const cleanText = (str) => (str || '').toLowerCase().replace(/\(.*?\)/g, '').trim();
@@ -6132,7 +6057,7 @@ function checkAnswer(btnElement, chosenObj, correct, kanji) {
     feedback.innerHTML = `<div>❌ Salah! Jawaban: ${correct}</div>${illusHTML}`;
   }
 }
-
+    
 function prevQuizQuestion() {
     if (currentQuizIdx > 0) {
         currentQuizIdx--;
