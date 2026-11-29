@@ -6088,6 +6088,24 @@ function showQuizResult() {
         }
 
         const KANJI_PHILOSOPHY_DICT = {
+  '散': 'Menyebar atau melonggarkan pikiran agar santai dan tidak terikat',
+  '歩': 'Melangkahkan kaki pelan selangkah demi selangkah',
+  '運': 'Membawa dan menggerakkan sesuatu dari satu tempat ke tempat lain',
+  '動': 'Mengerahkan tenaga berat untuk menggerakkan sesuatu (berolahraga/bergerak)',
+  '勉': 'Mengerahkan usaha dan ketekunan untuk mengatasi kesulitan',
+  '強': 'Busur yang ditarik kuat dengan penuh tenaga (gigih/kuat)',
+  '練': 'Menyaring dan melatih berulang kali hingga terasah halus',
+  '習': 'Burung muda yang mengepakkan sayap berulang kali untuk belajar terbang',
+  '準': 'Mengukur keseimbangan air agar rata dan siap digunakan',
+  '備': 'Menyiapkan perlengkapan yang dibutuhkan sejak jauh hari',
+  '質': 'Menimbang nilai dan menanyakan pokok persoalan secara jujur',
+  '問': 'Mulut di balik pintu yang mengajukan pertanyaan untuk mencari kejelasan',
+  '答': 'Menyatukan jawaban yang tepat sasaran atas suatu pertanyaan',
+  '説': 'Menjelaskan isi pikiran dengan kata-kata hingga mudah dimengerti',
+  '明': 'Perpaduan cahaya matahari (日) dan bulan (月) yang membuat segalanya terang jelas',
+  '予': 'Merancang atau menyiapkan sesuatu lebih awal sebelum waktunya tiba',
+  '約': 'Mengikat janji atau menyatukan kesepakatan bersama',
+  '旅': 'Sekelompok orang yang berjalan bersama di bawah panji melakukan perjalanan',
   '意': 'Maksud, pikiran, dan perasaan yang tersimpan di dalam hati',
   '見': 'Melihat, mengamati, atau sudut pandang seseorang',
   '注': 'Menuangkan perhatian penuh dan fokus ke satu titik',
@@ -6096,10 +6114,10 @@ function showQuizResult() {
   '起': 'Bangkit berdiri dari posisi tidur atau munculnya suatu peristiwa',
   '出': 'Bergerak keluar dari batas dalam menuju ruang terbuka',
   '立': 'Berdiri tegak menapak tanah dengan kokoh',
-  '経': 'Benang lungsin yang terus berjalan memanjang (berlalunya waktu/pengalaman)',
+  '経': 'Benang yang terus berjalan memanjang (berlalunya waktu atau pengalaman)',
   '亡': 'Menghilang dari pandangan atau berpulang meninggalkan dunia',
   '連': 'Menghubungkan dan menggandeng satu sama lain agar berjalan bersama',
-  '行': 'Melangkah maju menyusuri persimpangan jalan',
+  '行': 'Melangkah maju menyusuri jalan',
   '誘': 'Mengajak dengan kata-kata yang menarik hati seseorang',
   '読': 'Mengucapkan dan memahami makna kata-kata yang tertulis',
   '書': 'Menggoreskan kuas untuk mencatat pikiran menjadi tulisan',
@@ -6107,16 +6125,16 @@ function showQuizResult() {
   '話': 'Mengucapkan kata-kata yang dapat dipercaya kepada lawan bicara',
   '食': 'Mengumpulkan dan menyantap hidangan untuk sumber kehidupan',
   '飲': 'Meneguk cairan untuk melepas dahaga',
-  '買': 'Menggunakan kerang (alat tukar kuno) untuk memperoleh barang',
+  '買': 'Menggunakan alat tukar untuk memperoleh barang',
   '売': 'Melepas barang dagangan agar berpindah ke tangan pembeli',
   '学': 'Anak di bawah atap yang sedang meniru dan menyerap ilmu',
-  '校': 'Tempat kayu berpalang tempat berkumpul untuk belajar',
+  '校': 'Tempat berkumpul untuk menimba ilmu bersama',
   '生': 'Tunas tanaman yang tumbuh menembus permukaan tanah (kehidupan)',
   '先': 'Langkah kaki yang berada lebih depan (lebih dulu / pembimbing)',
   '休': 'Seseorang yang bersandar melepas lelah di bawah rindangnya pohon',
   '働': 'Manusia yang bergerak mengerahkan tenaga untuk menghasilkan karya',
   '思': 'Pikiran yang mengalir dari otak menuju ke dalam hati',
-  '考': 'Meremukkan dan menimbang gagasan secara mendalam',
+  '考': 'Menimbang gagasan secara mendalam sebelum mengambil keputusan',
   '知': 'Mengetahui sasaran secara tepat secepat anak panah',
   '分': 'Membelah sesuatu dengan pisau menjadi bagian-bagian yang jelas',
   '切': 'Memotong dengan bilah tajam hingga terpisah',
@@ -6124,14 +6142,14 @@ function showQuizResult() {
   '使': 'Mengutus seseorang untuk menjalankan tugas atau fungsi',
   '用': 'Memanfaatkan alat atau sesuatu sesuai kegunaannya',
   '心': 'Jantung dan pusat perasaan, niat, serta batin manusia',
-  '気': 'Uap energi tak kasatmata yang menggerakkan suasana dan semangat',
+  '気': 'Energi tak kasatmata yang menggerakkan suasana dan semangat',
   '元': 'Fondasi awal dan sumber kekuatan utama',
   '電': 'Kilatan petir di balik awan hujan (tenaga listrik)',
   '車': 'Kendaraan beroda yang berputar mengangkut beban',
-  '駅': 'Tempat persinggahan kuda pos untuk bertukar perjalanan',
-  '道': 'Jalan yang dilalui kepala/manusia menuju arah yang benar',
+  '駅': 'Tempat persinggahan untuk bertukar arah perjalanan',
+  '道': 'Jalan yang dilalui manusia menuju arah yang benar',
   '時': 'Pergerakan matahari yang menjadi penanda ukuran waktu',
-  '間': 'Celah sinar matahari/bulan yang masuk di antara dua daun pintu',
+  '間': 'Celah sinar yang masuk di antara dua daun pintu (ruang/selang waktu)',
   '今': 'Momen saat ini yang sedang berada tepat di hadapan kita',
   '日': 'Matahari yang bersinar terang menandai satu hari',
   '月': 'Bulan sabit di langit malam penanda siklus bulan',
@@ -6152,9 +6170,24 @@ function showQuizResult() {
   '土': 'Gundukan tanah subur tempat tumbuhnya tanaman'
 };
 
+async function translateEnToIdSimple(enText) {
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(enText)}&langpair=en|id`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      const translated = data?.responseData?.translatedText;
+      if (translated && translated.toLowerCase() !== enText.toLowerCase()) {
+        return translated.toLowerCase();
+      }
+    }
+  } catch (e) {}
+  return enText;
+}
+
 async function getKanjiPhilosophyData(ch) {
   if (KANJI_PHILOSOPHY_DICT[ch]) return KANJI_PHILOSOPHY_DICT[ch];
-  const cacheKey = 'mj_kanji_phil_' + ch;
+  const cacheKey = 'mj_kanji_phil_v2_' + ch;
   const cached = localStorage.getItem(cacheKey);
   if (cached) return cached;
 
@@ -6163,14 +6196,15 @@ async function getKanjiPhilosophyData(ch) {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.meanings) && data.meanings.length > 0) {
-        const core = data.meanings.slice(0, 3).join(', ');
-        const text = `Mengandung makna dasar: ${core}`;
+        const coreEn = data.meanings.slice(0, 2).join(', ');
+        const coreId = await translateEnToIdSimple(coreEn);
+        const text = `Melambangkan konsep "${coreId}" sebagai pembentuk arti kata`;
         localStorage.setItem(cacheKey, text);
         return text;
       }
     }
   } catch (e) {}
-  return 'Elemen kanji pembentuk makna utama pada kosakata ini';
+  return 'Huruf kanji inti yang membentuk makna utama pada kata ini';
 }
 
 async function toggleKanjiDetail(uniqueId, kanjiWord) {
