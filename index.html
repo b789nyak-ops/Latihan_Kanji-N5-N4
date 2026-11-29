@@ -5952,95 +5952,185 @@ function renderQuizQuestion() {
     const feedback = document.getElementById('quizFeedback');
     feedback.innerHTML = '';
     
-    // Simpan urutan pilihan pengecoh agar tidak teracak ulang saat klik "Sebelumnya"
-    if (!quizHistory[currentQuizIdx]) {
-        let options = [item.meaning];
-        const distractors = getSmartDistractors(item, 3);
-        distractors.forEach(d => options.push(d.meaning));
-        quizHistory[currentQuizIdx] = {
-            options: shuffle(options),
-            chosen: null
-        };
+// Mesin pencari pengecoh mirip (dipakai ulang untuk semua kuis & ujian)
+function getSmartDistractors(item, count = 3) {
+  const cleanText = (str) => (str || '').toLowerCase().replace(/\(.*?\)/g, '').trim();
+  const itemMain = cleanText(item.meaning);
+
+  const candidates = masterData.filter(x => {
+    if (x.kanji === item.kanji) return false;
+    if ((x.romaji || '').toLowerCase() === (item.romaji || '').toLowerCase()) return false;
+    const xMain = cleanText(x.meaning);
+    if (!xMain || xMain === itemMain) return false;
+    if (itemMain.length >= 4 && xMain.includes(itemMain)) return false;
+    if (xMain.length >= 4 && itemMain.includes(xMain)) return false;
+    return true;
+  });
+
+  const itemKanjis = (item.kanji.match(/[\u4e00-\u9faf]/g) || []);
+  const firstWordId = (item.meaning || '').trim().split(/[\s\/,\(\)-]/)[0].toLowerCase();
+  const isIndoVerb = /^(me|mem|men|meng|meny|ber|di|ter)[a-z]+/i.test(firstWordId);
+
+  const scored = candidates.map(x => {
+    let score = 0;
+    const xKanjis = (x.kanji.match(/[\u4e00-\u9faf]/g) || []);
+    if (itemKanjis.some(k => xKanjis.includes(k))) score += 12;
+
+    const xFirstWord = (x.meaning || '').trim().split(/[\s\/,\(\)-]/)[0].toLowerCase();
+    if (firstWordId.length >= 3 && firstWordId === xFirstWord) score += 10;
+
+    const xIsVerb = /^(me|mem|men|meng|meny|ber|di|ter)[a-z]+/i.test(xFirstWord);
+    if (isIndoVerb === xIsVerb) score += 8;
+
+    if (item.category && x.category === item.category) score += 6;
+
+    const r1 = (item.romaji || '').toLowerCase();
+    const r2 = (x.romaji || '').toLowerCase();
+    if (r1.length >= 4 && r2.length >= 4 && r1.slice(-3) === r2.slice(-3)) score += 4;
+
+    return { item: x, score, rand: Math.random() };
+  });
+
+  scored.sort((a, b) => (b.score - a.score) || (a.rand - b.rand));
+
+  const topPool = scored.slice(0, Math.max(count * 3, 8)).map(s => s.item);
+  const selected = [];
+  const usedMeanings = new Set([item.meaning]);
+
+  for (const cand of shuffle(topPool)) {
+    if (!usedMeanings.has(cand.meaning)) {
+      usedMeanings.add(cand.meaning);
+      selected.push(cand);
+      if (selected.length === count) break;
     }
+  }
 
-    const record = quizHistory[currentQuizIdx];
-    isAnswering = record.chosen !== null;
-
-    const optContainer = document.getElementById('quizOptions');
-    optContainer.innerHTML = '';
-
-    record.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = "w-full theme-card p-4 rounded-xl font-bold hover:opacity-90 active:scale-95 transition";
-        btn.innerText = opt;
-
-        if (record.chosen !== null) {
-            btn.disabled = true;
-            if (opt === item.meaning) {
-                btn.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-500');
-            } else if (opt === record.chosen) {
-                btn.classList.add('border-red-500', 'bg-red-500/15', 'text-red-500');
-            }
-        } else {
-            btn.onclick = () => checkAnswer(btn, opt, item.meaning, item.kanji);
-        }
-
-        optContainer.appendChild(btn);
-    });
-
-    if (record.chosen !== null) {
-        const illusHTML = typeof getVocabIllustrationHTML === 'function'
-            ? getVocabIllustrationHTML(item.meaning, item.category || '', item.kanji)
-            : '';
-        if (record.chosen === item.meaning) {
-            feedback.className = "text-lg font-bold text-emerald-500 mt-2 flex flex-col items-center";
-            feedback.innerHTML = `<div>✅ Benar!</div>${illusHTML}`;
-        } else {
-            feedback.className = "text-lg font-bold text-red-500 mt-2 flex flex-col items-center";
-            feedback.innerHTML = `<div>❌ Salah! Jawaban: ${item.meaning}</div>${illusHTML}`;
-        }
+  if (selected.length < count) {
+    for (const s of scored) {
+      if (!usedMeanings.has(s.item.meaning)) {
+        usedMeanings.add(s.item.meaning);
+        selected.push(s.item);
+        if (selected.length === count) break;
+      }
     }
+  }
 
-    const prevBtn = document.getElementById('btnQuizPrev');
-    const nextBtn = document.getElementById('btnQuizNext');
-    if (prevBtn) prevBtn.disabled = (currentQuizIdx === 0);
-    if (nextBtn) {
-        nextBtn.innerText = (currentQuizIdx === quizData.length - 1) ? 'Lihat Hasil →' : 'Selanjutnya →';
-    }
+  return selected;
 }
 
-function checkAnswer(btnElement, chosen, correct, kanji) {
-    if (isAnswering) return;
-    isAnswering = true;
-    quizHistory[currentQuizIdx].chosen = chosen;
+function formatWrongOptionHTML(optObj) {
+  return `
+    <div>${optObj.meaning}</div>
+    <div class="text-xs font-normal text-rose-200/90 mt-1.5 pt-1.5 border-t border-rose-500/25">
+      <span class="uppercase tracking-wider text-[10px] font-bold text-rose-300 mr-1">Arti Asli:</span>
+      "${optObj.meaning}" adalah <span class="font-bold jp-text text-white">${optObj.kanji}</span> (${optObj.romaji})
+    </div>
+  `;
+}
 
-    const feedback = document.getElementById('quizFeedback');
-    const currentItem = quizData[currentQuizIdx] || {};
-    const illusHTML = typeof getVocabIllustrationHTML === 'function'
-        ? getVocabIllustrationHTML(correct, currentItem.category || '', kanji)
-        : '';
+function renderQuizQuestion() {
+  const item = quizData[currentQuizIdx];
+  document.getElementById('quizProgressText').innerText = `Soal ${currentQuizIdx + 1} / ${quizData.length}`;
+  document.getElementById('quizKanji').innerHTML = formatItemWithKana(item);
 
-    speakText(kanji);
+  const feedback = document.getElementById('quizFeedback');
+  feedback.innerHTML = '';
 
-    document.querySelectorAll('#quizOptions button').forEach(b => {
-        b.disabled = true;
-        if (b.innerText === correct) {
-            b.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-500');
-        }
-    });
+  // Simpan objek lengkap pilihan (meaning, kanji, romaji) agar bisa tampilkan penjelasan saat salah
+  if (!quizHistory[currentQuizIdx]) {
+    let options = [{ meaning: item.meaning, kanji: item.kanji, romaji: item.romaji }];
+    const distractors = getSmartDistractors(item, 3);
+    distractors.forEach(d => options.push({ meaning: d.meaning, kanji: d.kanji, romaji: d.romaji }));
+    quizHistory[currentQuizIdx] = {
+      options: shuffle(options),
+      chosen: null
+    };
+  }
 
-    if (chosen === correct) {
-        correctAnswers++;
-        if (typeof playQuizSound === 'function') playQuizSound('correct');
-        feedback.className = "text-lg font-bold text-emerald-500 mt-2 flex flex-col items-center";
-        feedback.innerHTML = `<div>✅ Benar!</div>${illusHTML}`;
+  const record = quizHistory[currentQuizIdx];
+  isAnswering = record.chosen !== null;
+
+  const optContainer = document.getElementById('quizOptions');
+  optContainer.innerHTML = '';
+
+  record.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = "w-full theme-card p-4 rounded-xl font-bold hover:opacity-90 active:scale-95 transition";
+    btn.dataset.meaning = opt.meaning;
+    btn.innerText = opt.meaning;
+
+    if (record.chosen !== null) {
+      btn.disabled = true;
+      if (opt.meaning === item.meaning) {
+        btn.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-500');
+      } else if (opt.meaning === record.chosen) {
+        btn.classList.add('border-red-500', 'bg-red-500/15', 'text-red-500');
+        btn.innerHTML = formatWrongOptionHTML(opt);
+      }
     } else {
-        wrongAnswers++;
-        if (typeof playQuizSound === 'function') playQuizSound('wrong');
-        btnElement.classList.add('border-red-500', 'bg-red-500/15', 'text-red-500');
-        feedback.className = "text-lg font-bold text-red-500 mt-2 flex flex-col items-center";
-        feedback.innerHTML = `<div>❌ Salah! Jawaban: ${correct}</div>${illusHTML}`;
+      btn.onclick = () => checkAnswer(btn, opt, item.meaning, item.kanji);
     }
+
+    optContainer.appendChild(btn);
+  });
+
+  if (record.chosen !== null) {
+    const illusHTML = typeof getVocabIllustrationHTML === 'function'
+      ? getVocabIllustrationHTML(item.meaning, item.category || '', item.kanji)
+      : '';
+    if (record.chosen === item.meaning) {
+      feedback.className = "text-lg font-bold text-emerald-500 mt-2 flex flex-col items-center";
+      feedback.innerHTML = `<div>Benar!</div>${illusHTML}`;
+    } else {
+      feedback.className = "text-lg font-bold text-red-500 mt-2 flex flex-col items-center";
+      feedback.innerHTML = `<div>Salah! Jawaban: ${item.meaning}</div>${illusHTML}`;
+    }
+  }
+
+  const prevBtn = document.getElementById('btnQuizPrev');
+  const nextBtn = document.getElementById('btnQuizNext');
+  if (prevBtn) prevBtn.disabled = (currentQuizIdx === 0);
+  if (nextBtn) {
+    nextBtn.innerText = (currentQuizIdx === quizData.length - 1) ? 'Lihat Hasil →' : 'Selanjutnya →';
+  }
+}
+
+function checkAnswer(btnElement, chosenObj, correct, kanji) {
+  if (isAnswering) return;
+  isAnswering = true;
+  const chosenMeaning = typeof chosenObj === 'object' ? chosenObj.meaning : chosenObj;
+  quizHistory[currentQuizIdx].chosen = chosenMeaning;
+
+  const feedback = document.getElementById('quizFeedback');
+  const currentItem = quizData[currentQuizIdx] || {};
+  const illusHTML = typeof getVocabIllustrationHTML === 'function'
+    ? getVocabIllustrationHTML(correct, currentItem.category || '', kanji)
+    : '';
+
+  speakText(kanji);
+
+  document.querySelectorAll('#quizOptions button').forEach(b => {
+    b.disabled = true;
+    if ((b.dataset.meaning || b.innerText) === correct) {
+      b.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-500');
+    }
+  });
+
+  if (chosenMeaning === correct) {
+    correctAnswers++;
+    if (typeof playQuizSound === 'function') playQuizSound('correct');
+    feedback.className = "text-lg font-bold text-emerald-500 mt-2 flex flex-col items-center";
+    feedback.innerHTML = `<div>✅ Benar!</div>${illusHTML}`;
+  } else {
+    wrongAnswers++;
+    if (typeof playQuizSound === 'function') playQuizSound('wrong');
+    btnElement.classList.add('border-red-500', 'bg-red-500/15', 'text-red-500');
+    if (typeof chosenObj === 'object') {
+      btnElement.innerHTML = formatWrongOptionHTML(chosenObj);
+    }
+    feedback.className = "text-lg font-bold text-red-500 mt-2 flex flex-col items-center";
+    feedback.innerHTML = `<div>❌ Salah! Jawaban: ${correct}</div>${illusHTML}`;
+  }
 }
 
 function prevQuizQuestion() {
