@@ -5819,20 +5819,50 @@ function isItemMatchingLevel(item, idx, targetLevel) {
   return targetLevel === 'N5' ? idx < 675 : idx >= 675;
 }
 
+function ensureQuizStatusFilterUI() {
+  if (document.getElementById('quizStatusFilter')) return document.getElementById('quizStatusFilter');
+  const catEl = document.getElementById('quizCategory');
+  if (!catEl || !catEl.parentElement) return null;
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'mt-2.5';
+  wrapper.innerHTML = `
+    <label for="quizStatusFilter" class="block text-[11px] font-bold uppercase tracking-wider theme-accent-text mb-1">
+      Status Hafalan
+    </label>
+    <select id="quizStatusFilter" onchange="updateQuizCategoryDropdown()"
+      class="w-full theme-subcard border theme-border rounded-xl px-3 py-2.5 text-xs font-bold">
+      <option value="ALL">Semua Kosakata</option>
+      <option value="UNMEM">Belum Hafal saja</option>
+      <option value="MEM">Sudah Hafal saja</option>
+    </select>
+  `;
+  catEl.parentElement.insertAdjacentElement('afterend', wrapper);
+  return document.getElementById('quizStatusFilter');
+}
+
 function updateQuizCategoryDropdown() {
+  const statusEl = ensureQuizStatusFilterUI();
   const levelEl = document.getElementById('quizLevelFilter');
   const catEl = document.getElementById('quizCategory');
   if (!catEl) return;
 
   const selectedLevel = levelEl ? levelEl.value : 'ALL';
+  const selectedStatus = statusEl ? statusEl.value : 'ALL';
   const currentCat = catEl.value || 'ALL';
+  const memSet = new Set(typeof memorizedKanji !== 'undefined' ? memorizedKanji : []);
 
-  const levelItems = masterData.filter((item, idx) => isItemMatchingLevel(item, idx, selectedLevel));
+  const filteredItems = masterData.filter((item, idx) => {
+    if (!isItemMatchingLevel(item, idx, selectedLevel)) return false;
+    if (selectedStatus === 'MEM' && !memSet.has(item.kanji)) return false;
+    if (selectedStatus === 'UNMEM' && memSet.has(item.kanji)) return false;
+    return true;
+  });
 
-  const categories = [...new Set(levelItems.map(item => item.category))];
-  let html = `<option value="ALL">Semua Kategori (${levelItems.length} Kosakata)</option>`;
+  const categories = [...new Set(filteredItems.map(item => item.category))];
+  let html = `<option value="ALL">Semua Kategori (${filteredItems.length} Kosakata)</option>`;
   categories.forEach(cat => {
-    const count = levelItems.filter(item => item.category === cat).length;
+    const count = filteredItems.filter(item => item.category === cat).length;
     html += `<option value="${cat}">${cat} (${count} Kosakata)</option>`;
   });
 
@@ -5845,20 +5875,27 @@ function updateQuizCategoryDropdown() {
 }
 
 function startQuiz() {
+  const statusEl = ensureQuizStatusFilterUI();
   const levelEl = document.getElementById('quizLevelFilter');
   const levelVal = levelEl ? levelEl.value : 'ALL';
+  const statusVal = statusEl ? statusEl.value : 'ALL';
   const category = document.getElementById('quizCategory').value;
   const order = document.getElementById('quizOrder').value;
   const lengthOpt = document.getElementById('quizLength').value;
+  const memSet = new Set(typeof memorizedKanji !== 'undefined' ? memorizedKanji : []);
 
   let pool = masterData.filter((item, idx) => {
     const matchLevel = isItemMatchingLevel(item, idx, levelVal);
     const matchCat = (category === 'ALL' || item.category === category);
-    return matchLevel && matchCat;
+    const matchStatus =
+      statusVal === 'ALL' ||
+      (statusVal === 'MEM' && memSet.has(item.kanji)) ||
+      (statusVal === 'UNMEM' && !memSet.has(item.kanji));
+    return matchLevel && matchCat && matchStatus;
   });
 
   if (pool.length === 0) {
-    alert("Tidak ada kosakata untuk kombinasi Level & Kategori ini.");
+    alert('Tidak ada kosakata untuk kombinasi Level, Status Hafalan, dan Kategori ini.');
     return;
   }
 
