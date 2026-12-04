@@ -10661,15 +10661,12 @@ function answerIrodoriQuiz(idx, chosen, correct) {
   }
 }
 
-// 1. Rapikan ukuran Grid Beranda + Sisipkan Kartu "Kanji Irodori" khusus di Beranda
-// 2. Sisipkan Grid Baru "Kuis Kanji Irodori" di dalam menu Latihan & Kuis
 (function setupHomeAndQuizIrodoriLayout() {
   const applyLayout = () => {
-    // Hapus banner lama jika masih menempel di Bank Kosakata
     const oldBar = document.getElementById('btnOpenIrodoriFeature');
     if (oldBar && oldBar.parentElement) oldBar.parentElement.remove();
 
-    // Cari container grid Beranda (yang berisi kartu "Bank Kosakata")
+    // 1. Cari grid menu utama di Beranda
     const allCards = [...document.querySelectorAll('div, button, a')];
     const bankCard = allCards.find(el =>
       el.children.length >= 2 &&
@@ -10679,48 +10676,72 @@ function answerIrodoriQuiz(idx, chosen, correct) {
 
     if (bankCard && bankCard.parentElement) {
       const homeGrid = bankCard.parentElement;
-      homeGrid.classList.remove('gap-4', 'gap-5');
-      homeGrid.classList.add('gap-2.5');
+      const homeContainer = homeGrid.parentElement;
 
-      // Perkecil padding & ukuran teks semua kartu grid di Beranda agar muat banyak
+      // Perkecil banner atas (Hiragana & Katakana) jika berada tepat di atas grid utama
+      if (homeContainer) {
+        [...homeContainer.children].forEach(sec => {
+          if (sec === homeGrid) return;
+          if (sec.textContent.includes('Hiragana & Katakana') || sec.textContent.includes('Pilih fitur latihan')) {
+            sec.classList.remove('p-5', 'p-6', 'mb-4', 'mb-5', 'rounded-3xl');
+            sec.classList.add('p-3', 'mb-2.5', 'rounded-2xl');
+            sec.querySelectorAll('h2, h3').forEach(h => {
+              h.classList.remove('text-lg', 'text-xl');
+              h.classList.add('text-sm');
+            });
+            sec.querySelectorAll('p').forEach(p => {
+              p.classList.remove('text-sm', 'mt-1');
+              p.classList.add('text-[11px]', 'leading-tight', 'mt-0.5');
+            });
+          }
+        });
+      }
+
+      // Perkecil semua kartu di dalam grid Beranda
+      homeGrid.classList.remove('gap-4', 'gap-5', 'gap-3');
+      homeGrid.classList.add('gap-2');
+
       [...homeGrid.children].forEach(card => {
-        card.classList.remove('p-5', 'p-6', 'rounded-3xl');
-        card.classList.add('p-3', 'rounded-2xl');
+        card.classList.remove('p-5', 'p-6', 'p-4', 'rounded-3xl');
+        card.classList.add('p-2.5', 'rounded-2xl');
+
         const iconBox = card.querySelector('div:first-child');
         if (iconBox) {
-          iconBox.classList.remove('w-12', 'h-12', 'mb-4', 'mb-3');
-          iconBox.classList.add('w-9', 'h-9', 'mb-2');
+          iconBox.classList.remove('w-12', 'h-12', 'w-11', 'h-11', 'mb-4', 'mb-3', 'mb-2');
+          iconBox.classList.add('w-8', 'h-8', 'mb-1.5');
         }
+
         const titleEl = card.querySelector('h3, h4, .font-bold');
         if (titleEl) {
-          titleEl.classList.remove('text-lg', 'text-xl');
-          titleEl.classList.add('text-sm', 'leading-snug');
+          titleEl.classList.remove('text-lg', 'text-xl', 'text-base');
+          titleEl.classList.add('text-[13px]', 'leading-tight');
         }
+
         const descEl = card.querySelector('p');
         if (descEl) {
-          descEl.classList.remove('text-sm', 'mt-2');
-          descEl.classList.add('text-[11px]', 'leading-tight', 'mt-1');
+          descEl.classList.remove('text-sm', 'text-xs', 'mt-2', 'mt-1.5');
+          descEl.classList.add('text-[10.5px]', 'leading-snug', 'mt-1');
         }
       });
 
-      // Tambahkan kartu grid "Kanji Irodori" di Beranda (jika belum ada)
+      // Tambahkan kartu grid "Kanji Irodori" sejajar dengan kartu grid lainnya
       if (!document.getElementById('homeGridIrodoriCard')) {
         const iroCard = document.createElement('div');
         iroCard.id = 'homeGridIrodoriCard';
         iroCard.onclick = () => openIrodoriModal('list');
-        iroCard.className = 'theme-card border theme-border rounded-2xl p-3 cursor-pointer hover:opacity-95 active:scale-[0.98] transition';
+        iroCard.className = 'theme-card border theme-border rounded-2xl p-2.5 cursor-pointer hover:opacity-95 active:scale-[0.98] transition';
         iroCard.innerHTML = `
-          <div class="w-9 h-9 mb-2 rounded-xl theme-accent-soft flex items-center justify-center font-extrabold jp-text text-sm theme-accent-text">
+          <div class="w-8 h-8 mb-1.5 rounded-xl theme-accent-soft flex items-center justify-center font-extrabold jp-text text-xs theme-accent-text">
             彩
           </div>
-          <h3 class="text-sm font-extrabold leading-snug">Kanji Irodori</h3>
-          <p class="text-[11px] opacity-75 leading-tight mt-1">341 kosakata Kanji Irodori 01 & 2 beserta filosofi.</p>
+          <h3 class="text-[13px] font-extrabold leading-tight">Kanji Irodori</h3>
+          <p class="text-[10.5px] opacity-75 leading-snug mt-1">341 kosakata Kanji Irodori 01 & 2 beserta filosofi.</p>
         `;
         homeGrid.appendChild(iroCard);
       }
     }
 
-    // Sisipkan grid baru "Kuis Kanji Irodori" di dalam menu Latihan & Kuis (sejajar Kuis Kosakata, Partikel, Dokkai, Choukai, Menulis)
+    // 2. Sisipkan grid "Kuis Irodori" di dalam menu Latihan & Kuis
     const kuisKosakataBtn = [...document.querySelectorAll('button, div')].find(el =>
       el.textContent.trim().includes('Kuis Kosakata') &&
       el.parentElement &&
