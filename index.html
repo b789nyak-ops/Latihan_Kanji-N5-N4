@@ -5820,25 +5820,58 @@ function isItemMatchingLevel(item, idx, targetLevel) {
 }
 
 function ensureQuizStatusFilterUI() {
-  if (document.getElementById('quizStatusFilter')) return document.getElementById('quizStatusFilter');
-  const catEl = document.getElementById('quizCategory');
+  // Hapus jika ada duplikat di luar #quizSetup (misalnya di layar soal kuis)
+  document.querySelectorAll('#quizStatusFilter').forEach(el => {
+    if (!el.closest('#quizSetup')) {
+      const wrap = el.closest('[data-quiz-status-wrap]');
+      if (wrap) wrap.remove();
+      else el.remove();
+    }
+  });
+
+  const setupBox = document.getElementById('quizSetup');
+  if (!setupBox) return null;
+
+  const existing = setupBox.querySelector('#quizStatusFilter');
+  if (existing) return existing;
+
+  // Ambil referensi dropdown Kategori yang ada di dalam #quizSetup agar gaya & kelas CSS-nya 100% identik
+  const catEl = setupBox.querySelector('#quizCategory') || document.getElementById('quizCategory');
   if (!catEl || !catEl.parentElement) return null;
 
+  const refGroup = catEl.parentElement;
+  const refLabel = refGroup.querySelector('label');
+
   const wrapper = document.createElement('div');
-  wrapper.className = 'mt-2.5';
-  wrapper.innerHTML = `
-    <label for="quizStatusFilter" class="block text-[11px] font-bold uppercase tracking-wider theme-accent-text mb-1">
-      Status Hafalan
-    </label>
-    <select id="quizStatusFilter" onchange="updateQuizCategoryDropdown()"
-      class="w-full theme-subcard border theme-border rounded-xl px-3 py-2.5 text-xs font-bold">
-      <option value="ALL">Semua Kosakata</option>
-      <option value="UNMEM">Belum Hafal saja</option>
-      <option value="MEM">Sudah Hafal saja</option>
-    </select>
+  wrapper.setAttribute('data-quiz-status-wrap', '1');
+  wrapper.className = refGroup.className || 'space-y-1.5';
+
+  const label = document.createElement('label');
+  label.setAttribute('for', 'quizStatusFilter');
+  label.className = refLabel ? refLabel.className : 'block text-xs font-semibold opacity-80';
+  label.textContent = 'Status Hafalan:';
+
+  const select = document.createElement('select');
+  select.id = 'quizStatusFilter';
+  select.className = catEl.className;
+  select.onchange = () => updateQuizCategoryDropdown();
+  select.innerHTML = `
+    <option value="ALL">Semua Kosakata</option>
+    <option value="UNMEM">Belum Hafal Saja</option>
+    <option value="MEM">Sudah Hafal Saja</option>
   `;
-  catEl.parentElement.insertAdjacentElement('afterend', wrapper);
-  return document.getElementById('quizStatusFilter');
+
+  wrapper.appendChild(label);
+  wrapper.appendChild(select);
+  refGroup.insertAdjacentElement('afterend', wrapper);
+  return select;
+}
+
+// Langsung render filter Status Hafalan di #quizSetup saat halaman siap (sebelum kuis dimulai)
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => { ensureQuizStatusFilterUI(); updateQuizCategoryDropdown(); });
+} else {
+  ensureQuizStatusFilterUI();
 }
 
 function updateQuizCategoryDropdown() {
@@ -10367,19 +10400,26 @@ function saveIrodoriProgress() {
   localStorage.setItem('mj_irodori_mem', JSON.stringify([...irodoriMemorizedSet]));
 }
 
-function openIrodoriModal() {
+// ============================================================
+// UI & INTEGRASI KANJI IRODORI (BERANDA + LATIHAN KUIS + SCROLL)
+// ============================================================
+
+function openIrodoriModal(initialMode = 'list') {
   closeIrodoriModal();
+  if (irodoriBookFilter === 'ALL') irodoriBookFilter = 'Irodori 1';
+
   const modal = document.createElement('div');
   modal.id = 'irodoriKanjiModal';
-  modal.className = 'fixed inset-0 z-[115] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4';
+  modal.className = 'fixed inset-0 z-[130] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4';
   modal.onclick = (e) => { if (e.target === modal) closeIrodoriModal(); };
 
   modal.innerHTML = `
-    <div class="theme-card w-full max-w-2xl rounded-3xl p-4 sm:p-5 border theme-border shadow-2xl flex flex-col max-h-[88vh]">
-      <div class="flex items-center justify-between border-b theme-border pb-3 shrink-0">
+    <div class="theme-card w-full max-w-2xl rounded-3xl p-4 border theme-border shadow-2xl flex flex-col h-[84vh] max-h-[680px] overflow-hidden">
+      <!-- Header Modal (Selalu Terlihat & Tidak Kepotong) -->
+      <div class="flex items-center justify-between border-b theme-border pb-2.5 shrink-0">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider theme-accent-text">Kurikulum Japan Foundation</span>
-          <h3 class="text-lg sm:text-xl font-extrabold">Kanji Irodori 01 & 2</h3>
+          <h3 class="text-base sm:text-lg font-extrabold leading-tight">Kanji Irodori 01 & 2</h3>
         </div>
         <div class="flex items-center gap-2">
           <span id="irodoriBadgeCount" class="text-[11px] font-bold px-2.5 py-1 rounded-full theme-accent-soft">0/0 Hafal</span>
@@ -10387,38 +10427,65 @@ function openIrodoriModal() {
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 py-2.5 border-b theme-border shrink-0">
-        <button type="button" onclick="setIrodoriTab('list')" id="tabIrodoriList" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg shadow">Daftar Kanji</button>
-        <button type="button" onclick="setIrodoriTab('quiz')" id="tabIrodoriQuiz" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard">Kuis Kilat Irodori</button>
+      <!-- 2 Tab Buku: Irodori 01 vs Irodori 2 -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl theme-subcard border theme-border mt-2.5 shrink-0">
+        <button type="button" id="tabBookIrodori1" onclick="setIrodoriBookTab('Irodori 1')"
+          class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold transition ${irodoriBookFilter === 'Irodori 1' ? 'theme-accent-bg shadow' : 'opacity-75'}">
+          Irodori 01 (164)
+        </button>
+        <button type="button" id="tabBookIrodori2" onclick="setIrodoriBookTab('Irodori 2')"
+          class="py-1.5 px-2.5 rounded-xl text-xs font-extrabold transition ${irodoriBookFilter === 'Irodori 2' ? 'theme-accent-bg shadow' : 'opacity-75'}">
+          Irodori 2 (177)
+        </button>
       </div>
 
-      <div id="irodoriListSection" class="flex flex-col flex-1 min-h-0 pt-2.5 space-y-2.5">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0">
-          <select onchange="irodoriBookFilter = this.value; renderIrodoriList();" class="theme-subcard border theme-border rounded-xl px-2.5 py-2 text-xs font-semibold">
-            <option value="ALL">Semua Buku (341)</option>
-            <option value="Irodori 1">Irodori 01 (164)</option>
-            <option value="Irodori 2">Irodori 2 (177)</option>
-          </select>
+      <!-- Sub-Tab Mode: Daftar Kanji vs Kuis Kilat -->
+      <div class="flex items-center gap-1.5 py-2 border-b theme-border shrink-0">
+        <button type="button" onclick="setIrodoriTab('list')" id="tabIrodoriList" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg shadow">Daftar Kanji</button>
+        <button type="button" onclick="setIrodoriTab('quiz')" id="tabIrodoriQuiz" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard">Kuis Irodori</button>
+      </div>
+
+      <!-- Area Daftar Kanji (Scrollable Penuh) -->
+      <div id="irodoriListSection" class="flex flex-col flex-1 min-h-0 pt-2.5 gap-2">
+        <div class="grid grid-cols-2 gap-2 shrink-0">
           <select onchange="irodoriStatusFilter = this.value; renderIrodoriList();" class="theme-subcard border theme-border rounded-xl px-2.5 py-2 text-xs font-semibold">
             <option value="ALL">Semua Status</option>
             <option value="MEM">Sudah Hafal</option>
             <option value="UNMEM">Belum Hafal</option>
           </select>
-          <input type="text" oninput="irodoriSearchQuery = this.value; renderIrodoriList();" placeholder="Cari kanji / arti..." class="col-span-2 sm:col-span-1 theme-subcard border theme-border rounded-xl px-3 py-2 text-xs">
+          <input type="text" oninput="irodoriSearchQuery = this.value; renderIrodoriList();" placeholder="Cari kanji / arti..." class="theme-subcard border theme-border rounded-xl px-3 py-2 text-xs">
         </div>
-        <div id="irodoriGridContainer" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1"></div>
+        <div id="irodoriGridContainer" class="flex-1 min-h-0 overflow-y-auto overscroll-contain grid grid-cols-2 gap-2 pr-0.5 pb-2"></div>
       </div>
 
-      <div id="irodoriQuizSection" class="hidden flex-1 overflow-y-auto pt-3 space-y-3"></div>
+      <!-- Area Kuis Irodori (Scrollable Penuh) -->
+      <div id="irodoriQuizSection" class="hidden flex-1 min-h-0 overflow-y-auto overscroll-contain pt-2.5 pb-2 space-y-2.5"></div>
     </div>
   `;
   document.body.appendChild(modal);
-  renderIrodoriList();
+  setIrodoriTab(initialMode);
 }
 
 function closeIrodoriModal() {
   const el = document.getElementById('irodoriKanjiModal');
   if (el) el.remove();
+}
+
+function setIrodoriBookTab(book) {
+  irodoriBookFilter = book;
+  const b1 = document.getElementById('tabBookIrodori1');
+  const b2 = document.getElementById('tabBookIrodori2');
+  if (b1 && b2) {
+    b1.className = `py-1.5 px-2.5 rounded-xl text-xs font-extrabold transition ${book === 'Irodori 1' ? 'theme-accent-bg shadow' : 'opacity-75'}`;
+    b2.className = `py-1.5 px-2.5 rounded-xl text-xs font-extrabold transition ${book === 'Irodori 2' ? 'theme-accent-bg shadow' : 'opacity-75'}`;
+  }
+
+  const quizSec = document.getElementById('irodoriQuizSection');
+  if (quizSec && !quizSec.classList.contains('hidden')) {
+    startIrodoriQuiz();
+  } else {
+    renderIrodoriList();
+  }
 }
 
 function setIrodoriTab(tab) {
@@ -10483,20 +10550,20 @@ function renderIrodoriList() {
     const safeKanji = item.kanji.replace(/'/g, "\\'");
     const safeKey = key.replace(/'/g, "\\'");
     return `
-      <div class="theme-subcard rounded-2xl p-3 border theme-border flex flex-col justify-between gap-2">
+      <div class="theme-subcard rounded-2xl p-2.5 border theme-border flex flex-col justify-between gap-1.5">
         <div onclick="toggleKanjiDetail('irodori-${i}', '${safeKanji}')" class="cursor-pointer">
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-accent-soft">${item.book}</span>
-            <span class="text-[10px] font-bold theme-accent-text">Detail</span>
+          <div class="flex items-center justify-between gap-1 mb-0.5">
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full theme-accent-soft">${item.book}</span>
+            <span class="text-[9px] font-bold theme-accent-text">Filosofi</span>
           </div>
-          <div class="text-xl font-extrabold jp-text">${item.kanji}</div>
-          <div class="text-[11px] font-semibold theme-accent-text">${item.kana} (${item.romaji})</div>
-          <div class="text-xs opacity-90 mt-0.5">${item.meaning}</div>
+          <div class="text-lg font-extrabold jp-text leading-snug">${item.kanji}</div>
+          <div class="text-[10px] font-semibold theme-accent-text truncate">${item.kana} (${item.romaji})</div>
+          <div class="text-[11px] opacity-90 mt-0.5 line-clamp-2">${item.meaning}</div>
         </div>
-        <div class="flex items-center gap-1.5 pt-2 border-t theme-border">
-          <button type="button" onclick="speakText('${safeKanji}')" class="flex-1 py-1.5 rounded-xl theme-card text-[11px] font-bold">Dengar</button>
-          <button type="button" onclick="toggleIrodoriMem('${safeKey}')" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold ${isMem ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'theme-card'}">
-            ${isMem ? 'Hafal' : 'Tandai Hafal'}
+        <div class="flex items-center gap-1 pt-1.5 border-t theme-border">
+          <button type="button" onclick="speakText('${safeKanji}')" class="flex-1 py-1 rounded-lg theme-card text-[10px] font-bold">Dengar</button>
+          <button type="button" onclick="toggleIrodoriMem('${safeKey}')" class="flex-1 py-1 rounded-lg text-[10px] font-bold ${isMem ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'theme-card'}">
+            ${isMem ? 'Hafal' : 'Tandai'}
           </button>
         </div>
       </div>
@@ -10540,15 +10607,15 @@ function renderIrodoriQuizQuestion() {
   const options = [q, ...distractors].sort(() => Math.random() - 0.5);
 
   sec.innerHTML = `
-    <div class="theme-subcard rounded-2xl p-5 text-center border theme-border space-y-1.5">
+    <div class="theme-subcard rounded-2xl p-4 text-center border theme-border space-y-1">
       <div class="text-[11px] font-bold opacity-75">Soal ${irodoriQuizIdx + 1} / ${irodoriQuizPool.length} • ${q.book}</div>
-      <div class="text-3xl font-extrabold jp-text py-2">${q.kanji}</div>
+      <div class="text-3xl font-extrabold jp-text py-1.5">${q.kanji}</div>
       <div id="irodoriQuizFb" class="text-xs font-bold min-h-[18px]"></div>
     </div>
     <div class="space-y-2">
       ${options.map((opt, idx) => `
         <button type="button" id="iroOpt_${idx}" onclick='answerIrodoriQuiz(${idx}, ${JSON.stringify(opt)}, ${JSON.stringify(q)})'
-          class="w-full theme-subcard p-3.5 rounded-xl text-xs font-bold border theme-border text-left transition">
+          class="w-full theme-subcard p-3 rounded-xl text-xs font-bold border theme-border text-left transition">
           <div>${opt.meaning}</div>
         </button>
       `).join('')}
@@ -10565,7 +10632,7 @@ function answerIrodoriQuiz(idx, chosen, correct) {
   speakText(correct.kanji);
 
   const fb = document.getElementById('irodoriQuizFb');
-  const nextBtn = document.getElementById('irodoriNextBtn');
+  const nextBtn = document.getElementById('iroNextBtn');
   if (nextBtn) nextBtn.classList.remove('hidden');
 
   document.querySelectorAll('[id^="iroOpt_"]').forEach(btn => {
@@ -10594,27 +10661,87 @@ function answerIrodoriQuiz(idx, chosen, correct) {
   }
 }
 
-// Otomatis menyisipkan tombol "Kanji Irodori" di area menu utama
-(function injectIrodoriMenuButton() {
-  const attachBtn = () => {
-    if (document.getElementById('btnOpenIrodoriFeature')) return;
-    const targetArea = document.getElementById('vocabList')?.parentElement || document.querySelector('main') || document.body;
-    const bar = document.createElement('div');
-    bar.className = 'w-full max-w-4xl mx-auto px-4 mt-3 mb-1';
-    bar.innerHTML = `
-      <button type="button" id="btnOpenIrodoriFeature" onclick="openIrodoriModal()"
-        class="w-full theme-card border theme-border rounded-2xl p-3.5 flex items-center justify-between hover:opacity-95 active:scale-[0.99] transition shadow-sm">
-        <div class="text-left">
-          <div class="text-[10px] font-bold uppercase tracking-wider theme-accent-text">Materi Tambahan</div>
-          <div class="text-sm font-extrabold">Kanji Irodori 01 & 2 <span class="text-xs font-normal opacity-75">(341 Kosakata + Kuis)</span></div>
-        </div>
-        <span class="px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg">Buka</span>
-      </button>
-    `;
-    targetArea.insertBefore(bar, targetArea.firstChild);
+// 1. Rapikan ukuran Grid Beranda + Sisipkan Kartu "Kanji Irodori" khusus di Beranda
+// 2. Sisipkan Grid Baru "Kuis Kanji Irodori" di dalam menu Latihan & Kuis
+(function setupHomeAndQuizIrodoriLayout() {
+  const applyLayout = () => {
+    // Hapus banner lama jika masih menempel di Bank Kosakata
+    const oldBar = document.getElementById('btnOpenIrodoriFeature');
+    if (oldBar && oldBar.parentElement) oldBar.parentElement.remove();
+
+    // Cari container grid Beranda (yang berisi kartu "Bank Kosakata")
+    const allCards = [...document.querySelectorAll('div, button, a')];
+    const bankCard = allCards.find(el =>
+      el.children.length >= 2 &&
+      el.textContent.includes('Bank Kosakata') &&
+      el.textContent.includes('Daftar kotoba Minna no Nihongo')
+    );
+
+    if (bankCard && bankCard.parentElement) {
+      const homeGrid = bankCard.parentElement;
+      homeGrid.classList.remove('gap-4', 'gap-5');
+      homeGrid.classList.add('gap-2.5');
+
+      // Perkecil padding & ukuran teks semua kartu grid di Beranda agar muat banyak
+      [...homeGrid.children].forEach(card => {
+        card.classList.remove('p-5', 'p-6', 'rounded-3xl');
+        card.classList.add('p-3', 'rounded-2xl');
+        const iconBox = card.querySelector('div:first-child');
+        if (iconBox) {
+          iconBox.classList.remove('w-12', 'h-12', 'mb-4', 'mb-3');
+          iconBox.classList.add('w-9', 'h-9', 'mb-2');
+        }
+        const titleEl = card.querySelector('h3, h4, .font-bold');
+        if (titleEl) {
+          titleEl.classList.remove('text-lg', 'text-xl');
+          titleEl.classList.add('text-sm', 'leading-snug');
+        }
+        const descEl = card.querySelector('p');
+        if (descEl) {
+          descEl.classList.remove('text-sm', 'mt-2');
+          descEl.classList.add('text-[11px]', 'leading-tight', 'mt-1');
+        }
+      });
+
+      // Tambahkan kartu grid "Kanji Irodori" di Beranda (jika belum ada)
+      if (!document.getElementById('homeGridIrodoriCard')) {
+        const iroCard = document.createElement('div');
+        iroCard.id = 'homeGridIrodoriCard';
+        iroCard.onclick = () => openIrodoriModal('list');
+        iroCard.className = 'theme-card border theme-border rounded-2xl p-3 cursor-pointer hover:opacity-95 active:scale-[0.98] transition';
+        iroCard.innerHTML = `
+          <div class="w-9 h-9 mb-2 rounded-xl theme-accent-soft flex items-center justify-center font-extrabold jp-text text-sm theme-accent-text">
+            彩
+          </div>
+          <h3 class="text-sm font-extrabold leading-snug">Kanji Irodori</h3>
+          <p class="text-[11px] opacity-75 leading-tight mt-1">341 kosakata Kanji Irodori 01 & 2 beserta filosofi.</p>
+        `;
+        homeGrid.appendChild(iroCard);
+      }
+    }
+
+    // Sisipkan grid baru "Kuis Kanji Irodori" di dalam menu Latihan & Kuis (sejajar Kuis Kosakata, Partikel, Dokkai, Choukai, Menulis)
+    const kuisKosakataBtn = [...document.querySelectorAll('button, div')].find(el =>
+      el.textContent.trim().includes('Kuis Kosakata') &&
+      el.parentElement &&
+      el.parentElement.textContent.includes('Partikel') &&
+      el.parentElement.textContent.includes('Menulis')
+    );
+
+    if (kuisKosakataBtn && kuisKosakataBtn.parentElement && !document.getElementById('quizGridIrodoriBtn')) {
+      const quizSubGrid = kuisKosakataBtn.parentElement;
+      const iroQuizBtn = document.createElement('button');
+      iroQuizBtn.type = 'button';
+      iroQuizBtn.id = 'quizGridIrodoriBtn';
+      iroQuizBtn.onclick = () => openIrodoriModal('quiz');
+      iroQuizBtn.className = kuisKosakataBtn.className.replace('col-span-2', '');
+      iroQuizBtn.innerHTML = `<span class="font-bold jp-text theme-accent-text mr-1">彩</span> Kuis Irodori`;
+      quizSubGrid.appendChild(iroQuizBtn);
+    }
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachBtn);
-  else attachBtn();
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyLayout);
+  else applyLayout();
 })();
             
 </script>
