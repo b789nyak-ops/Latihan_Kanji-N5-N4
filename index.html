@@ -9946,6 +9946,640 @@ document.addEventListener('DOMContentLoaded', () => {
   AutoSanitizer.initAutoBind();
 });
 
+// ============================================================
+// FITUR KHUSUS KANJI IRODORI (BUKU 1 & BUKU 2)
+// ============================================================
+const IRODORI_KANJI_DATA = [
+  // --- IRODORI 01 (164 Kosakata) ---
+  { book: 'Irodori 1', kanji: '学生', kana: 'がくせい', romaji: 'gakusei', meaning: 'Pelajar / Mahasiswa' },
+  { book: 'Irodori 1', kanji: '学校', kana: 'がっこう', romaji: 'gakkou', meaning: 'Sekolah' },
+  { book: 'Irodori 1', kanji: '生活', kana: 'せいかつ', romaji: 'seikatsu', meaning: 'Kehidupan sehari-hari' },
+  { book: 'Irodori 1', kanji: '去年', kana: 'きょねん', romaji: 'kyonen', meaning: 'Tahun lalu' },
+  { book: 'Irodori 1', kanji: '先週', kana: 'せんしゅう', romaji: 'senshuu', meaning: 'Minggu lalu' },
+  { book: 'Irodori 1', kanji: '仕事', kana: 'しごと', romaji: 'shigoto', meaning: 'Pekerjaan' },
+  { book: 'Irodori 1', kanji: '元気', kana: 'げんき', romaji: 'genki', meaning: 'Sehat / Bersemangat' },
+  { book: 'Irodori 1', kanji: '忙しい', kana: 'いそがしい', romaji: 'isogashii', meaning: 'Sibuk' },
+  { book: 'Irodori 1', kanji: '働く', kana: 'はたらく', romaji: 'hataraku', meaning: 'Bekerja' },
+  { book: 'Irodori 1', kanji: '作る', kana: 'つくる', romaji: 'tsukuru', meaning: 'Membuat' },
+  { book: 'Irodori 1', kanji: '人', kana: 'ひと', romaji: 'hito', meaning: 'Orang' },
+  { book: 'Irodori 1', kanji: '四人', kana: 'よにん', romaji: 'yonin', meaning: 'Empat orang' },
+  { book: 'Irodori 1', kanji: '犬', kana: 'いぬ', romaji: 'inu', meaning: 'Anjing' },
+  { book: 'Irodori 1', kanji: '家族', kana: 'かぞく', romaji: 'kazoku', meaning: 'Keluarga' },
+  { book: 'Irodori 1', kanji: '夕方', kana: 'ゆうがた', romaji: 'yuugata', meaning: 'Sore hari' },
+  { book: 'Irodori 1', kanji: '英語', kana: 'えいご', romaji: 'eigo', meaning: 'Bahasa Inggris' },
+  { book: 'Irodori 1', kanji: '音楽', kana: 'おんがく', romaji: 'ongaku', meaning: 'Musik' },
+  { book: 'Irodori 1', kanji: '習う', kana: 'ならう', romaji: 'narau', meaning: 'Belajar (dari guru/pelatih)' },
+  { book: 'Irodori 1', kanji: '話す', kana: 'はなす', romaji: 'hanasu', meaning: 'Berbicara' },
+  { book: 'Irodori 1', kanji: '出かける', kana: 'でかける', romaji: 'dekakeru', meaning: 'Pergi keluar' },
+  { book: 'Irodori 1', kanji: '季節', kana: 'きせつ', romaji: 'kisetsu', meaning: 'Musim' },
+  { book: 'Irodori 1', kanji: '春', kana: 'はる', romaji: 'haru', meaning: 'Musim semi' },
+  { book: 'Irodori 1', kanji: '夏', kana: 'なつ', romaji: 'natsu', meaning: 'Musim panas' },
+  { book: 'Irodori 1', kanji: '秋', kana: 'あき', romaji: 'aki', meaning: 'Musim gugur' },
+  { book: 'Irodori 1', kanji: '冬', kana: 'ふゆ', romaji: 'fuyu', meaning: 'Musim dingin' },
+  { book: 'Irodori 1', kanji: '花', kana: 'はな', romaji: 'hana', meaning: 'Bunga' },
+  { book: 'Irodori 1', kanji: '同じ', kana: 'おなじ', romaji: 'onaji', meaning: 'Sama' },
+  { book: 'Irodori 1', kanji: '暑い', kana: 'あつい', romaji: 'atsui', meaning: 'Panas (cuaca)' },
+  { book: 'Irodori 1', kanji: '寒い', kana: 'さむい', romaji: 'samui', meaning: 'Dingin (cuaca)' },
+  { book: 'Irodori 1', kanji: '天気', kana: 'てんき', romaji: 'tenki', meaning: 'Cuaca' },
+  { book: 'Irodori 1', kanji: '晴れ', kana: 'はれ', romaji: 'hare', meaning: 'Cerah' },
+  { book: 'Irodori 1', kanji: '雨', kana: 'あめ', romaji: 'ame', meaning: 'Hujan' },
+  { book: 'Irodori 1', kanji: '雪', kana: 'ゆき', romaji: 'yuki', meaning: 'Salju' },
+  { book: 'Irodori 1', kanji: '風', kana: 'かぜ', romaji: 'kaze', meaning: 'Angin' },
+  { book: 'Irodori 1', kanji: '今', kana: 'いま', romaji: 'ima', meaning: 'Sekarang' },
+  { book: 'Irodori 1', kanji: '昨日', kana: 'きのう', romaji: 'kinou', meaning: 'Kemarin' },
+  { book: 'Irodori 1', kanji: '明日', kana: 'あした', romaji: 'ashita', meaning: 'Besok' },
+  { book: 'Irodori 1', kanji: '毎日', kana: 'まいにち', romaji: 'mainichi', meaning: 'Setiap hari' },
+  { book: 'Irodori 1', kanji: '強い', kana: 'つよい', romaji: 'tsuyoi', meaning: 'Kuat / Kencang' },
+  { book: 'Irodori 1', kanji: '町', kana: 'まち', romaji: 'machi', meaning: 'Kota' },
+  { book: 'Irodori 1', kanji: '店', kana: 'みせ', romaji: 'mise', meaning: 'Toko' },
+  { book: 'Irodori 1', kanji: '食堂', kana: 'しょくどう', romaji: 'shokudou', meaning: 'Kantin / Rumah makan' },
+  { book: 'Irodori 1', kanji: '便利', kana: 'べんり', romaji: 'benri', meaning: 'Praktis' },
+  { book: 'Irodori 1', kanji: '不便', kana: 'ふべん', romaji: 'fuben', meaning: 'Tidak praktis' },
+  { book: 'Irodori 1', kanji: '静か', kana: 'しずか', romaji: 'shizuka', meaning: 'Tenang / Sepi' },
+  { book: 'Irodori 1', kanji: '有名', kana: 'ゆうめい', romaji: 'yuumei', meaning: 'Terkenal' },
+  { book: 'Irodori 1', kanji: '多い', kana: 'おおい', romaji: 'ooi', meaning: 'Banyak' },
+  { book: 'Irodori 1', kanji: '少ない', kana: 'すくない', romaji: 'sukunai', meaning: 'Sedikit' },
+  { book: 'Irodori 1', kanji: '遠い', kana: 'とおい', romaji: 'tooi', meaning: 'Jauh' },
+  { book: 'Irodori 1', kanji: '道', kana: 'みち', romaji: 'michi', meaning: 'Jalan' },
+  { book: 'Irodori 1', kanji: '公園', kana: 'こうえん', romaji: 'kouen', meaning: 'Taman' },
+  { book: 'Irodori 1', kanji: '銀行', kana: 'ぎんこう', romaji: 'ginkou', meaning: 'Bank' },
+  { book: 'Irodori 1', kanji: 'お寺', kana: 'おてら', romaji: 'otera', meaning: 'Kuil Buddha' },
+  { book: 'Irodori 1', kanji: '神社', kana: 'じんじゃ', romaji: 'jinja', meaning: 'Kuil Shinto' },
+  { book: 'Irodori 1', kanji: '右', kana: 'みぎ', romaji: 'migi', meaning: 'Kanan' },
+  { book: 'Irodori 1', kanji: '左', kana: 'ひだり', romaji: 'hidari', meaning: 'Kiri' },
+  { book: 'Irodori 1', kanji: '近く', kana: 'ちかく', romaji: 'chikaku', meaning: 'Dekat' },
+  { book: 'Irodori 1', kanji: '車', kana: 'くるま', romaji: 'kuruma', meaning: 'Mobil' },
+  { book: 'Irodori 1', kanji: '送る', kana: 'おくる', romaji: 'okuru', meaning: 'Mengantar / Mengirim' },
+  { book: 'Irodori 1', kanji: '時間', kana: 'じかん', romaji: 'jikan', meaning: 'Waktu' },
+  { book: 'Irodori 1', kanji: '場所', kana: 'ばしょ', romaji: 'basho', meaning: 'Tempat / Lokasi' },
+  { book: 'Irodori 1', kanji: '駅', kana: 'えき', romaji: 'eki', meaning: 'Stasiun' },
+  { book: 'Irodori 1', kanji: '受付', kana: 'うけつけ', romaji: 'uketsuke', meaning: 'Resepsionis / Meja informasi' },
+  { book: 'Irodori 1', kanji: '門', kana: 'もん', romaji: 'mon', meaning: 'Gerbang' },
+  { book: 'Irodori 1', kanji: '電車', kana: 'でんしゃ', romaji: 'densha', meaning: 'Kereta listrik' },
+  { book: 'Irodori 1', kanji: '待つ', kana: 'まつ', romaji: 'matsu', meaning: 'Menunggu' },
+  { book: 'Irodori 1', kanji: '止まる', kana: 'とまる', romaji: 'tomaru', meaning: 'Berhenti' },
+  { book: 'Irodori 1', kanji: '着く', kana: 'つく', romaji: 'tsuku', meaning: 'Tiba / Sampai' },
+  { book: 'Irodori 1', kanji: '急ぐ', kana: 'いそぐ', romaji: 'isogu', meaning: 'Terburu-buru' },
+  { book: 'Irodori 1', kanji: 'お金', kana: 'おかね', romaji: 'okane', meaning: 'Uang' },
+  { book: 'Irodori 1', kanji: '食事', kana: 'しょくじ', romaji: 'shokuji', meaning: 'Makan / Santapan' },
+  { book: 'Irodori 1', kanji: '～店', kana: '～てん', romaji: '-ten', meaning: 'Toko ~ / Cabang ~' },
+  { book: 'Irodori 1', kanji: '博物館', kana: 'はくぶつかん', romaji: 'hakubutsukan', meaning: 'Museum' },
+  { book: 'Irodori 1', kanji: '動物園', kana: 'どうぶつえん', romaji: 'doubutsuen', meaning: 'Kebun binatang' },
+  { book: 'Irodori 1', kanji: '試合', kana: 'しあい', romaji: 'shiai', meaning: 'Pertandingan' },
+  { book: 'Irodori 1', kanji: '楽しい', kana: 'たのしい', romaji: 'tanoshii', meaning: 'Menyenangkan' },
+  { book: 'Irodori 1', kanji: '難しい', kana: 'むずかしい', romaji: 'muzukashii', meaning: 'Sulit' },
+  { book: 'Irodori 1', kanji: '登る', kana: 'のぼる', romaji: 'noboru', meaning: 'Mendaki / Menaiki' },
+  { book: 'Irodori 1', kanji: '高校', kana: 'こうこう', romaji: 'koukou', meaning: 'SMA' },
+  { book: 'Irodori 1', kanji: '大学', kana: 'だいがく', romaji: 'daigaku', meaning: 'Universitas' },
+  { book: 'Irodori 1', kanji: '練習', kana: 'れんしゅう', romaji: 'renshuu', meaning: 'Latihan' },
+  { book: 'Irodori 1', kanji: '漢字', kana: 'かんじ', romaji: 'kanji', meaning: 'Huruf Kanji' },
+  { book: 'Irodori 1', kanji: '無料', kana: 'むりょう', romaji: 'muryou', meaning: 'Gratis' },
+  { book: 'Irodori 1', kanji: '言う', kana: 'いう', romaji: 'iu', meaning: 'Berkata / Mengatakan' },
+  { book: 'Irodori 1', kanji: '書く', kana: 'かく', romaji: 'kaku', meaning: 'Menulis' },
+  { book: 'Irodori 1', kanji: '貸す', kana: 'かす', romaji: 'kasu', meaning: 'Meminjamkan' },
+  { book: 'Irodori 1', kanji: '教える', kana: 'おしえる', romaji: 'oshieru', meaning: 'Mengajar / Memberi tahu' },
+  { book: 'Irodori 1', kanji: '説明', kana: 'せつめい', romaji: 'setsumei', meaning: 'Penjelasan' },
+  { book: 'Irodori 1', kanji: '午前', kana: 'ごぜん', romaji: 'gozen', meaning: 'Pagi (AM)' },
+  { book: 'Irodori 1', kanji: '午後', kana: 'ごご', romaji: 'gogo', meaning: 'Siang/Sore (PM)' },
+  { book: 'Irodori 1', kanji: '教科書', kana: 'きょうかしょ', romaji: 'kyoukasho', meaning: 'Buku pelajaran' },
+  { book: 'Irodori 1', kanji: '教室', kana: 'きょうしつ', romaji: 'kyoushitsu', meaning: 'Ruang kelas' },
+  { book: 'Irodori 1', kanji: '先生', kana: 'せんせい', romaji: 'sensei', meaning: 'Guru / Pengajar' },
+  { book: 'Irodori 1', kanji: '全部', kana: 'ぜんぶ', romaji: 'zenbu', meaning: 'Semuanya' },
+  { book: 'Irodori 1', kanji: '～回', kana: '～かい', romaji: '-kai', meaning: '~ Kali (frekuensi)' },
+  { book: 'Irodori 1', kanji: '参加する', kana: 'さんかする', romaji: 'sanka suru', meaning: 'Berpartisipasi / Ikut serta' },
+  { book: 'Irodori 1', kanji: '用意する', kana: 'よういする', romaji: 'youi suru', meaning: 'Menyiapkan' },
+  { book: 'Irodori 1', kanji: '飲み物', kana: 'のみもの', romaji: 'nomimono', meaning: 'Minuman' },
+  { book: 'Irodori 1', kanji: 'お茶', kana: 'おちゃ', romaji: 'ocha', meaning: 'Teh hijau' },
+  { book: 'Irodori 1', kanji: 'お酒', kana: 'おさけ', romaji: 'osake', meaning: 'Minuman beralkohol / Sake' },
+  { book: 'Irodori 1', kanji: '材料', kana: 'ざいりょう', romaji: 'zairyou', meaning: 'Bahan-bahan' },
+  { book: 'Irodori 1', kanji: '野菜', kana: 'やさい', romaji: 'yasai', meaning: 'Sayuran' },
+  { book: 'Irodori 1', kanji: '牛肉', kana: 'ぎゅうにく', romaji: 'gyuuniku', meaning: 'Daging sapi' },
+  { book: 'Irodori 1', kanji: '豚肉', kana: 'ぶたにく', romaji: 'butaniku', meaning: 'Daging babi' },
+  { book: 'Irodori 1', kanji: '皿', kana: 'さら', romaji: 'sara', meaning: 'Piring' },
+  { book: 'Irodori 1', kanji: '売る', kana: 'うる', romaji: 'uru', meaning: 'Menjual' },
+  { book: 'Irodori 1', kanji: '持って行く', kana: 'もっていく', romaji: 'motte iku', meaning: 'Membawa pergi' },
+  { book: 'Irodori 1', kanji: '卵', kana: 'たまご', romaji: 'tamago', meaning: 'Telur' },
+  { book: 'Irodori 1', kanji: '料理', kana: 'りょうり', romaji: 'ryouri', meaning: 'Masakan' },
+  { book: 'Irodori 1', kanji: 'お湯', kana: 'おゆ', romaji: 'oyu', meaning: 'Air panas' },
+  { book: 'Irodori 1', kanji: '調理', kana: 'ちょうり', romaji: 'chouri', meaning: 'Pengolahan masakan' },
+  { book: 'Irodori 1', kanji: '方法', kana: 'ほうほう', romaji: 'houhou', meaning: 'Cara / Metode' },
+  { book: 'Irodori 1', kanji: '少し', kana: 'すこし', romaji: 'sukoshi', meaning: 'Sedikit' },
+  { book: 'Irodori 1', kanji: '味', kana: 'あじ', romaji: 'aji', meaning: 'Rasa' },
+  { book: 'Irodori 1', kanji: '甘い', kana: 'あまい', romaji: 'amai', meaning: 'Manis' },
+  { book: 'Irodori 1', kanji: '辛い', kana: 'からい', romaji: 'karai', meaning: 'Pedas' },
+  { book: 'Irodori 1', kanji: '苦手', kana: 'にがて', romaji: 'nigate', meaning: 'Kurang suka / Tidak mahir' },
+  { book: 'Irodori 1', kanji: 'コピー機', kana: 'コピーき', romaji: 'kopiiki', meaning: 'Mesin fotokopi' },
+  { book: 'Irodori 1', kanji: '数字', kana: 'すうじ', romaji: 'suuji', meaning: 'Angka' },
+  { book: 'Irodori 1', kanji: '電気', kana: 'でんき', romaji: 'denki', meaning: 'Listrik / Lampu' },
+  { book: 'Irodori 1', kanji: '音', kana: 'おと', romaji: 'oto', meaning: 'Suara / Bunyi' },
+  { book: 'Irodori 1', kanji: '机', kana: 'つくえ', romaji: 'tsukue', meaning: 'Meja' },
+  { book: 'Irodori 1', kanji: '都合', kana: 'つごう', romaji: 'tsugou', meaning: 'Keadaan / Kesempatan waktu' },
+  { book: 'Irodori 1', kanji: '悪い', kana: 'わるい', romaji: 'warui', meaning: 'Buruk / Jelek' },
+  { book: 'Irodori 1', kanji: '動く', kana: 'うごく', romaji: 'ugoku', meaning: 'Bergerak / Berfungsi' },
+  { book: 'Irodori 1', kanji: '使う', kana: 'つかう', romaji: 'tsukau', meaning: 'Menggunakan' },
+  { book: 'Irodori 1', kanji: '終わる', kana: 'おわる', romaji: 'owaru', meaning: 'Selesai' },
+  { book: 'Irodori 1', kanji: 'お願い', kana: 'おねがい', romaji: 'onegai', meaning: 'Permohonan / Tolong' },
+  { book: 'Irodori 1', kanji: '用事', kana: 'ようじ', romaji: 'youji', meaning: 'Urusan / Keperluan' },
+  { book: 'Irodori 1', kanji: '氏名', kana: 'しめい', romaji: 'shimei', meaning: 'Nama lengkap' },
+  { book: 'Irodori 1', kanji: '理由', kana: 'りゆう', romaji: 'riyuu', meaning: 'Alasan' },
+  { book: 'Irodori 1', kanji: '連絡先', kana: 'れんらくさき', romaji: 'renrakusaki', meaning: 'Kontak yang bisa dihubungi' },
+  { book: 'Irodori 1', kanji: '別に', kana: 'べつに', romaji: 'betsuni', meaning: 'Tidak terlalu / Secara khusus' },
+  { book: 'Irodori 1', kanji: '早く', kana: 'はやく', romaji: 'hayaku', meaning: 'Cepat / Lebih awal' },
+  { book: 'Irodori 1', kanji: '吸う', kana: 'すう', romaji: 'suu', meaning: 'Menghisap / Merokok' },
+  { book: 'Irodori 1', kanji: '取る', kana: 'とる', romaji: 'toru', meaning: 'Mengambil' },
+  { book: 'Irodori 1', kanji: '帰る', kana: 'かえる', romaji: 'kaeru', meaning: 'Pulang' },
+  { book: 'Irodori 1', kanji: '伝える', kana: 'つたえる', romaji: 'tsutaeru', meaning: 'Menyampaikan pesan' },
+  { book: 'Irodori 1', kanji: '熱', kana: 'ねつ', romaji: 'netsu', meaning: 'Demam / Panas' },
+  { book: 'Irodori 1', kanji: '薬', kana: 'くすり', romaji: 'kusuri', meaning: 'Obat' },
+  { book: 'Irodori 1', kanji: '病気', kana: 'びょうき', romaji: 'byouki', meaning: 'Sakit / Penyakit' },
+  { book: 'Irodori 1', kanji: '病院', kana: 'びょういん', romaji: 'byouin', meaning: 'Rumah sakit' },
+  { book: 'Irodori 1', kanji: '医者', kana: 'いしゃ', romaji: 'isha', meaning: 'Dokter' },
+  { book: 'Irodori 1', kanji: '住所', kana: 'じゅうしょ', romaji: 'juusho', meaning: 'Alamat' },
+  { book: 'Irodori 1', kanji: '19才', kana: 'じゅうきゅうさい', romaji: 'juukyuusai', meaning: 'Umur 19 tahun' },
+  { book: 'Irodori 1', kanji: '痛い', kana: 'いたい', romaji: 'itai', meaning: 'Sakit / Nyeri' },
+  { book: 'Irodori 1', kanji: '眠い', kana: 'ねむい', romaji: 'nemui', meaning: 'Mengantuk' },
+  { book: 'Irodori 1', kanji: '寝る', kana: 'ねる', romaji: 'neru', meaning: 'Tidur' },
+  { book: 'Irodori 1', kanji: '記入する', kana: 'きにゅうする', romaji: 'kinyuu suru', meaning: 'Mengisi formulir' },
+  { book: 'Irodori 1', kanji: '体', kana: 'からだ', romaji: 'karada', meaning: 'Tubuh / Badan' },
+  { book: 'Irodori 1', kanji: '顔', kana: 'かお', romaji: 'kao', meaning: 'Wajah' },
+  { book: 'Irodori 1', kanji: '目', kana: 'め', romaji: 'me', meaning: 'Mata' },
+  { book: 'Irodori 1', kanji: '耳', kana: 'みみ', romaji: 'mimi', meaning: 'Telinga' },
+  { book: 'Irodori 1', kanji: '口', kana: 'くち', romaji: 'kuchi', meaning: 'Mulut' },
+  { book: 'Irodori 1', kanji: '頭', kana: 'あたま', romaji: 'atama', meaning: 'Kepala' },
+  { book: 'Irodori 1', kanji: '足', kana: 'あし', romaji: 'ashi', meaning: 'Kaki' },
+  { book: 'Irodori 1', kanji: '手', kana: 'て', romaji: 'te', meaning: 'Tangan' },
+  { book: 'Irodori 1', kanji: '起きる', kana: 'おきる', romaji: 'okiru', meaning: 'Bangun tidur' },
+  { book: 'Irodori 1', kanji: '歩く', kana: 'あるく', romaji: 'aruku', meaning: 'Berjalan kaki' },
+  { book: 'Irodori 1', kanji: '走る', kana: 'はしる', romaji: 'hashiru', meaning: 'Berlari' },
+  { book: 'Irodori 1', kanji: '運動する', kana: 'うんどうする', romaji: 'undou suru', meaning: 'Berolahraga' },
+  { book: 'Irodori 1', kanji: 'お父さん', kana: 'おとうさん', romaji: 'otousan', meaning: 'Ayah' },
+  { book: 'Irodori 1', kanji: 'お母さん', kana: 'おかあさん', romaji: 'okaasan', meaning: 'Ibu' },
+  { book: 'Irodori 1', kanji: '兄', kana: 'あに', romaji: 'ani', meaning: 'Kakak laki-laki (sendiri)' },
+  { book: 'Irodori 1', kanji: 'お兄さん', kana: 'おにいさん', romaji: 'oniisan', meaning: 'Kakak laki-laki (orang lain)' },
+  { book: 'Irodori 1', kanji: '姉', kana: 'あね', romaji: 'ane', meaning: 'Kakak perempuan (sendiri)' },
+  { book: 'Irodori 1', kanji: 'お姉さん', kana: 'おねえさん', romaji: 'oneesan', meaning: 'Kakak perempuan (orang lain)' },
+  { book: 'Irodori 1', kanji: '弟', kana: 'おとうと', romaji: 'otouto', meaning: 'Adik laki-laki' },
+  { book: 'Irodori 1', kanji: '妹', kana: 'いもうと', romaji: 'imouto', meaning: 'Adik perempuan' },
+  { book: 'Irodori 1', kanji: '夫妻', kana: 'ふさい', romaji: 'fusai', meaning: 'Pasangan suami istri' },
+  { book: 'Irodori 1', kanji: '両親', kana: 'りょうしん', romaji: 'ryoushin', meaning: 'Kedua orang tua' },
+  { book: 'Irodori 1', kanji: '男の子', kana: 'おとこのこ', romaji: 'otokonoko', meaning: 'Anak laki-laki' },
+  { book: 'Irodori 1', kanji: 'お礼', kana: 'おれい', romaji: 'orei', meaning: 'Ucapan terima kasih' },
+  { book: 'Irodori 1', kanji: 'お祝い', kana: 'おいわい', romaji: 'oiwai', meaning: 'Perayaan / Hadiah ucapan' },
+  { book: 'Irodori 1', kanji: '誕生日', kana: 'たんじょうび', romaji: 'tanjoubi', meaning: 'Hari ulang tahun' },
+  { book: 'Irodori 1', kanji: '結婚', kana: 'けっこん', romaji: 'kekkon', meaning: 'Pernikahan' },
+  { book: 'Irodori 1', kanji: '時計', kana: 'とけい', romaji: 'tokei', meaning: 'Jam' },
+  { book: 'Irodori 1', kanji: '幸せ', kana: 'しあわせ', romaji: 'shiawase', meaning: 'Bahagia' },
+  { book: 'Irodori 1', kanji: '生まれる', kana: 'うまれる', romaji: 'umareru', meaning: 'Lahir' },
+  { book: 'Irodori 1', kanji: '思う', kana: 'おもう', romaji: 'omou', meaning: 'Berpikir / Merasa' },
+  { book: 'Irodori 1', kanji: '選ぶ', kana: 'えらぶ', romaji: 'erabu', meaning: 'Memilih' },
+  { book: 'Irodori 1', kanji: '合格する', kana: 'ごうかくする', romaji: 'goukaku suru', meaning: 'Lulus ujian' },
+  { book: 'Irodori 1', kanji: '日', kana: 'ひ', romaji: 'hi', meaning: 'Hari / Matahari' },
+
+  // --- IRODORI 2 (177 Kosakata) ---
+  { book: 'Irodori 2', kanji: '山', kana: 'やま', romaji: 'yama', meaning: 'Gunung' },
+  { book: 'Irodori 2', kanji: '川', kana: 'かわ', romaji: 'kawa', meaning: 'Sungai' },
+  { book: 'Irodori 2', kanji: '海', kana: 'うみ', romaji: 'umi', meaning: 'Laut' },
+  { book: 'Irodori 2', kanji: '島', kana: 'しま', romaji: 'shima', meaning: 'Pulau' },
+  { book: 'Irodori 2', kanji: '森', kana: 'もり', romaji: 'mori', meaning: 'Hutan' },
+  { book: 'Irodori 2', kanji: '客', kana: 'きゃく', romaji: 'kyaku', meaning: 'Tamu / Pelanggan' },
+  { book: 'Irodori 2', kanji: '観光地', kana: 'かんこうち', romaji: 'kankouchi', meaning: 'Tempat wisata' },
+  { book: 'Irodori 2', kanji: '意味', kana: 'いみ', romaji: 'imi', meaning: 'Arti / Makna' },
+  { book: 'Irodori 2', kanji: '経験', kana: 'けいけん', romaji: 'keiken', meaning: 'Pengalaman' },
+  { book: 'Irodori 2', kanji: '写真', kana: 'しゃしん', romaji: 'shashin', meaning: 'Foto' },
+  { book: 'Irodori 2', kanji: '歌', kana: 'うた', romaji: 'uta', meaning: 'Lagu' },
+  { book: 'Irodori 2', kanji: '歌手', kana: 'かしゅ', romaji: 'kashu', meaning: 'Penyanyi' },
+  { book: 'Irodori 2', kanji: '上手', kana: 'じょうず', romaji: 'jouzu', meaning: 'Mahir / Pandai' },
+  { book: 'Irodori 2', kanji: '明るい', kana: 'あかるい', romaji: 'akarui', meaning: 'Terang / Ceria' },
+  { book: 'Irodori 2', kanji: '長い', kana: 'ながい', romaji: 'nagai', meaning: 'Panjang' },
+  { book: 'Irodori 2', kanji: '短い', kana: 'みじかい', romaji: 'mijikai', meaning: 'Pendek' },
+  { book: 'Irodori 2', kanji: '着る', kana: 'きる', romaji: 'kiru', meaning: 'Memakai (baju atas)' },
+  { book: 'Irodori 2', kanji: '立つ', kana: 'たつ', romaji: 'tatsu', meaning: 'Berdiri' },
+  { book: 'Irodori 2', kanji: '泣く', kana: 'なく', romaji: 'naku', meaning: 'Menangis' },
+  { book: 'Irodori 2', kanji: '注文', kana: 'ちゅうもん', romaji: 'chuumon', meaning: 'Pesanan' },
+  { book: 'Irodori 2', kanji: '会計', kana: 'かいけい', romaji: 'kaikei', meaning: 'Pembayaran / Kasir' },
+  { book: 'Irodori 2', kanji: '予約', kana: 'よやく', romaji: 'yoyaku', meaning: 'Reservasi / Pemesanan' },
+  { book: 'Irodori 2', kanji: '電話番号', kana: 'でんわばんごう', romaji: 'denwabangou', meaning: 'Nomor telepon' },
+  { book: 'Irodori 2', kanji: '～様', kana: '～さま', romaji: '-sama', meaning: 'Tuan / Nyonya ~ (hormat)' },
+  { book: 'Irodori 2', kanji: 'ご飯', kana: 'ごはん', romaji: 'gohan', meaning: 'Nasi / Makanan' },
+  { book: 'Irodori 2', kanji: '牛乳', kana: 'ぎゅうにゅう', romaji: 'gyuunyuu', meaning: 'Susu sapi' },
+  { book: 'Irodori 2', kanji: '生', kana: 'なま', romaji: 'nama', meaning: 'Mentah / Segar' },
+  { book: 'Irodori 2', kanji: '禁煙', kana: 'きんえん', romaji: 'kin-en', meaning: 'Dilarang merokok' },
+  { book: 'Irodori 2', kanji: '自由', kana: 'じゆう', romaji: 'jiyuu', meaning: 'Bebas' },
+  { book: 'Irodori 2', kanji: '塩', kana: 'しお', romaji: 'shio', meaning: 'Garam' },
+  { book: 'Irodori 2', kanji: '油', kana: 'あぶら', romaji: 'abura', meaning: 'Minyak' },
+  { book: 'Irodori 2', kanji: '量', kana: 'りょう', romaji: 'ryou', meaning: 'Jumlah / Takaran' },
+  { book: 'Irodori 2', kanji: '方', kana: 'かた', romaji: 'kata', meaning: 'Cara / Orang (sopan)' },
+  { book: 'Irodori 2', kanji: '～屋', kana: '～や', romaji: '-ya', meaning: 'Kedai / Toko ~' },
+  { book: 'Irodori 2', kanji: '満足', kana: 'まんぞく', romaji: 'manzoku', meaning: 'Puas' },
+  { book: 'Irodori 2', kanji: '切る', kana: 'きる', romaji: 'kiru', meaning: 'Memotong' },
+  { book: 'Irodori 2', kanji: '焼く', kana: 'やく', romaji: 'yaku', meaning: 'Memanggang / Membakar' },
+  { book: 'Irodori 2', kanji: '入れる', kana: 'いれる', romaji: 'ireru', meaning: 'Memasukkan' },
+  { book: 'Irodori 2', kanji: '自然', kana: 'しぜん', romaji: 'shizen', meaning: 'Alam' },
+  { book: 'Irodori 2', kanji: '交通', kana: 'こうつう', romaji: 'koutsuu', meaning: 'Lalu lintas / Transportasi' },
+  { book: 'Irodori 2', kanji: '船', kana: 'ふね', romaji: 'fune', meaning: 'Kapal' },
+  { book: 'Irodori 2', kanji: '自転車', kana: 'じてんしゃ', romaji: 'jitensha', meaning: 'Sepeda' },
+  { book: 'Irodori 2', kanji: '旅館', kana: 'りょかん', romaji: 'ryokan', meaning: 'Penginapan tradisional Jepang' },
+  { book: 'Irodori 2', kanji: '東京', kana: 'とうきょう', romaji: 'toukyou', meaning: 'Tokyo' },
+  { book: 'Irodori 2', kanji: '計画', kana: 'けいかく', romaji: 'keikaku', meaning: 'Rencana' },
+  { book: 'Irodori 2', kanji: '遊ぶ', kana: 'あそぶ', romaji: 'asobu', meaning: 'Bermain / Jalan-jalan' },
+  { book: 'Irodori 2', kanji: '調べる', kana: 'しらべる', romaji: 'shiraberu', meaning: 'Memeriksa / Mencari tahu' },
+  { book: 'Irodori 2', kanji: '出発', kana: 'しゅっぱつ', romaji: 'shuppatsu', meaning: 'Keberangkatan' },
+  { book: 'Irodori 2', kanji: '運転', kana: 'うんてん', romaji: 'unten', meaning: 'Mengemudi' },
+  { book: 'Irodori 2', kanji: '事故', kana: 'じこ', romaji: 'jiko', meaning: 'Kecelakaan' },
+  { book: 'Irodori 2', kanji: '故障', kana: 'こしょう', romaji: 'koshou', meaning: 'Kerusakan mesin' },
+  { book: 'Irodori 2', kanji: '指定席', kana: 'していせき', romaji: 'shiteiseki', meaning: 'Kursi reservasi' },
+  { book: 'Irodori 2', kanji: '週末', kana: 'しゅうまつ', romaji: 'shuumatsu', meaning: 'Akhir pekan' },
+  { book: 'Irodori 2', kanji: '絵', kana: 'え', romaji: 'e', meaning: 'Gambar / Lukisan' },
+  { book: 'Irodori 2', kanji: '空', kana: 'そら', romaji: 'sora', meaning: 'Langit' },
+  { book: 'Irodori 2', kanji: '泳ぐ', kana: 'およぐ', romaji: 'oyogu', meaning: 'Berenang' },
+  { book: 'Irodori 2', kanji: '光る', kana: 'ひかる', romaji: 'hikaru', meaning: 'Bersinar / Bercahaya' },
+  { book: 'Irodori 2', kanji: '到着', kana: 'とうちゃく', romaji: 'touchaku', meaning: 'Kedatangan' },
+  { book: 'Irodori 2', kanji: 'お知らせ', kana: 'おしらせ', romaji: 'oshirase', meaning: 'Pengumuman / Pemberitahuan' },
+  { book: 'Irodori 2', kanji: '今月', kana: 'こんげつ', romaji: 'kongetsu', meaning: 'Bulan ini' },
+  { book: 'Irodori 2', kanji: '水道', kana: 'すいどう', romaji: 'suidou', meaning: 'Saluran air ledeng' },
+  { book: 'Irodori 2', kanji: '工事', kana: 'こうじ', romaji: 'kouji', meaning: 'Konstruksi / Pekerjaan proyek' },
+  { book: 'Irodori 2', kanji: '広場', kana: 'ひろば', romaji: 'hiroba', meaning: 'Alun-alun / Lapangan luas' },
+  { book: 'Irodori 2', kanji: '場合', kana: 'ばあい', romaji: 'baai', meaning: 'Situasi / Apabila' },
+  { book: 'Irodori 2', kanji: '中止', kana: 'ちゅうし', romaji: 'chuushi', meaning: 'Pembatalan / Dihentikan' },
+  { book: 'Irodori 2', kanji: '条件', kana: 'じょうけん', romaji: 'jouken', meaning: 'Syarat / Ketentuan' },
+  { book: 'Irodori 2', kanji: '以上', kana: 'いじょう', romaji: 'ijou', meaning: 'Lebih dari / Sekian' },
+  { book: 'Irodori 2', kanji: '開く', kana: 'ひらく', romaji: 'hiraku', meaning: 'Membuka / Mengadakan acara' },
+  { book: 'Irodori 2', kanji: '生産', kana: 'せいさん', romaji: 'seisan', meaning: 'Produksi' },
+  { book: 'Irodori 2', kanji: '来年', kana: 'らいねん', romaji: 'rainen', meaning: 'Tahun depan' },
+  { book: 'Irodori 2', kanji: '会場', kana: 'かいじょう', romaji: 'kaijou', meaning: 'Tempat acara' },
+  { book: 'Irodori 2', kanji: '世界', kana: 'せかい', romaji: 'sekai', meaning: 'Dunia' },
+  { book: 'Irodori 2', kanji: '体験', kana: 'たいけん', romaji: 'taiken', meaning: 'Pengalaman langsung' },
+  { book: 'Irodori 2', kanji: '国際', kana: 'こくさい', romaji: 'kokusai', meaning: 'Internasional' },
+  { book: 'Irodori 2', kanji: '交流', kana: 'こうりゅう', romaji: 'kouryuu', meaning: 'Pertukaran budaya / Interaksi' },
+  { book: 'Irodori 2', kanji: '禁止', kana: 'きんし', romaji: 'kinshi', meaning: 'Larangan' },
+  { book: 'Irodori 2', kanji: '紙', kana: 'かみ', romaji: 'kami', meaning: 'Kertas' },
+  { book: 'Irodori 2', kanji: '始まる', kana: 'はじまる', romaji: 'hajimaru', meaning: 'Mulai (intransitif)' },
+  { book: 'Irodori 2', kanji: '申し込む', kana: 'もうしこむ', romaji: 'moushikomu', meaning: 'Mendaftar / Mengajukan' },
+  { book: 'Irodori 2', kanji: '今年', kana: 'ことし', romaji: 'kotoshi', meaning: 'Tahun ini' },
+  { book: 'Irodori 2', kanji: '昨年', kana: 'さくねん', romaji: 'sakunen', meaning: 'Tahun lalu (formal)' },
+  { book: 'Irodori 2', kanji: '毎年', kana: 'まいとし', romaji: 'maitoshi', meaning: 'Setiap tahun' },
+  { book: 'Irodori 2', kanji: '文化', kana: 'ぶんか', romaji: 'bunka', meaning: 'Budaya' },
+  { book: 'Irodori 2', kanji: '祭り', kana: 'まつり', romaji: 'matsuri', meaning: 'Festival' },
+  { book: 'Irodori 2', kanji: '正月', kana: 'しょうがつ', romaji: 'shougatsu', meaning: 'Tahun Baru Jepang' },
+  { book: 'Irodori 2', kanji: '～式', kana: '～しき', romaji: '-shiki', meaning: 'Upacara ~' },
+  { book: 'Irodori 2', kanji: '大人', kana: 'おとな', romaji: 'otona', meaning: 'Orang dewasa' },
+  { book: 'Irodori 2', kanji: '米', kana: 'こめ', romaji: 'kome', meaning: 'Beras' },
+  { book: 'Irodori 2', kanji: '特別', kana: 'とくべつ', romaji: 'tokubetsu', meaning: 'Spesial / Khusus' },
+  { book: 'Irodori 2', kanji: '服', kana: 'ふく', romaji: 'fuku', meaning: 'Pakaian' },
+  { book: 'Irodori 2', kanji: '袋', kana: 'ふくろ', romaji: 'fukuro', meaning: 'Kantong / Tas' },
+  { book: 'Irodori 2', kanji: '自分', kana: 'じぶん', romaji: 'jibun', meaning: 'Diri sendiri' },
+  { book: 'Irodori 2', kanji: '店長', kana: 'てんちょう', romaji: 'tenchou', meaning: 'Kepala toko / Manajer toko' },
+  { book: 'Irodori 2', kanji: '全員', kana: 'ぜんいん', romaji: 'zen-in', meaning: 'Semua anggota' },
+  { book: 'Irodori 2', kanji: '習慣', kana: 'しゅうかん', romaji: 'shuukan', meaning: 'Kebiasaan' },
+  { book: 'Irodori 2', kanji: '普通', kana: 'ふつう', romaji: 'futsuu', meaning: 'Biasa / Umum' },
+  { book: 'Irodori 2', kanji: '暗い', kana: 'くらい', romaji: 'kurai', meaning: 'Gelap / Suram' },
+  { book: 'Irodori 2', kanji: '怒る', kana: 'おこる', romaji: 'okoru', meaning: 'Marah' },
+  { book: 'Irodori 2', kanji: '入院', kana: 'にゅういん', romaji: 'nyuuin', meaning: 'Rawat inap' },
+  { book: 'Irodori 2', kanji: '色', kana: 'いろ', romaji: 'iro', meaning: 'Warna' },
+  { book: 'Irodori 2', kanji: '赤', kana: 'あか', romaji: 'aka', meaning: 'Merah' },
+  { book: 'Irodori 2', kanji: '青', kana: 'あお', romaji: 'ao', meaning: 'Biru' },
+  { book: 'Irodori 2', kanji: '白', kana: 'しろ', romaji: 'shiro', meaning: 'Putih' },
+  { book: 'Irodori 2', kanji: '黒', kana: 'くろ', romaji: 'kuro', meaning: 'Hitam' },
+  { book: 'Irodori 2', kanji: '女性', kana: 'じょせい', romaji: 'josei', meaning: 'Perempuan / Wanita' },
+  { book: 'Irodori 2', kanji: '男性', kana: 'だんせい', romaji: 'dansei', meaning: 'Laki-laki / Pria' },
+  { book: 'Irodori 2', kanji: '急に', kana: 'きゅうに', romaji: 'kyuuni', meaning: 'Tiba-tiba' },
+  { book: 'Irodori 2', kanji: '営業', kana: 'えいぎょう', romaji: 'eigyou', meaning: 'Operasional usaha / Bisnis' },
+  { book: 'Irodori 2', kanji: '案内', kana: 'あんない', romaji: 'annai', meaning: 'Panduan / Informasi' },
+  { book: 'Irodori 2', kanji: '賞品', kana: 'しょうひん', romaji: 'shouhin', meaning: 'Hadiah perlombaan' },
+  { book: 'Irodori 2', kanji: '値段', kana: 'ねだん', romaji: 'nedan', meaning: 'Harga' },
+  { book: 'Irodori 2', kanji: '価格', kana: 'かかく', romaji: 'kakaku', meaning: 'Harga (resmi)' },
+  { book: 'Irodori 2', kanji: '消費税', kana: 'しょうひぜい', romaji: 'shouhizei', meaning: 'Pajak konsumsi' },
+  { book: 'Irodori 2', kanji: '税別', kana: 'ぜいべつ', romaji: 'zeibetsu', meaning: 'Belum termasuk pajak' },
+  { book: 'Irodori 2', kanji: '店員', kana: 'てんいん', romaji: 'ten-in', meaning: 'Pelayan toko' },
+  { book: 'Irodori 2', kanji: '親切', kana: 'しんせつ', romaji: 'shinsetsu', meaning: 'Ramah / Baik hati' },
+  { book: 'Irodori 2', kanji: '重い', kana: 'おもい', romaji: 'omoi', meaning: 'Berat' },
+  { book: 'Irodori 2', kanji: '軽い', kana: 'かるい', romaji: 'karui', meaning: 'Ringan' },
+  { book: 'Irodori 2', kanji: '変わる', kana: 'かわる', romaji: 'kawaru', meaning: 'Berubah' },
+  { book: 'Irodori 2', kanji: '市', kana: 'し', romaji: 'shi', meaning: 'Kota (administratif)' },
+  { book: 'Irodori 2', kanji: '料金', kana: 'りょうきん', romaji: 'ryoukin', meaning: 'Biaya / Tarif' },
+  { book: 'Irodori 2', kanji: '図書館', kana: 'としょかん', romaji: 'toshokan', meaning: 'Perpustakaan' },
+  { book: 'Irodori 2', kanji: '道具', kana: 'どうぐ', romaji: 'dougu', meaning: 'Alat / Perkakas' },
+  { book: 'Irodori 2', kanji: '～点', kana: '～てん', romaji: '-ten', meaning: '~ Poin / ~ Buah' },
+  { book: 'Irodori 2', kanji: '必要', kana: 'ひつよう', romaji: 'hitsuyou', meaning: 'Perlu / Dibutuhkan' },
+  { book: 'Irodori 2', kanji: '借りる', kana: 'かりる', romaji: 'kariru', meaning: 'Meminjam' },
+  { book: 'Irodori 2', kanji: '返す', kana: 'かえす', romaji: 'kaesu', meaning: 'Mengembalikan' },
+  { book: 'Irodori 2', kanji: '開く', kana: 'あく', romaji: 'aku', meaning: 'Terbuka' },
+  { book: 'Irodori 2', kanji: '閉まる', kana: 'しまる', romaji: 'shimaru', meaning: 'Tertutup' },
+  { book: 'Irodori 2', kanji: '利用', kana: 'りよう', romaji: 'riyou', meaning: 'Penggunaan / Pemanfaatan' },
+  { book: 'Irodori 2', kanji: '外国', kana: 'がいこく', romaji: 'gaikoku', meaning: 'Luar negeri' },
+  { book: 'Irodori 2', kanji: '情報', kana: 'じょうほう', romaji: 'jouhou', meaning: 'Informasi' },
+  { book: 'Irodori 2', kanji: '相談', kana: 'そうだん', romaji: 'soudan', meaning: 'Konsultasi / Diskusi' },
+  { book: 'Irodori 2', kanji: '質問', kana: 'しつもん', romaji: 'shitsumon', meaning: 'Pertanyaan' },
+  { book: 'Irodori 2', kanji: '窓口', kana: 'まどぐち', romaji: 'madoguchi', meaning: 'Loket pelayanan' },
+  { book: 'Irodori 2', kanji: '郵便局', kana: 'ゆうびんきょく', romaji: 'yuubinkyoku', meaning: 'Kantor pos' },
+  { book: 'Irodori 2', kanji: '近所', kana: 'きんじょ', romaji: 'kinjo', meaning: 'Lingkungan sekitar / Tetangga' },
+  { book: 'Irodori 2', kanji: '自動', kana: 'じどう', romaji: 'jidou', meaning: 'Otomatis' },
+  { book: 'Irodori 2', kanji: '洗う', kana: 'あらう', romaji: 'arau', meaning: 'Mencuci' },
+  { book: 'Irodori 2', kanji: '入力', kana: 'にゅうりょく', romaji: 'nyuuryoku', meaning: 'Input data' },
+  { book: 'Irodori 2', kanji: '温度', kana: 'おんど', romaji: 'ondo', meaning: 'Suhu' },
+  { book: 'Irodori 2', kanji: '危険', kana: 'きけん', romaji: 'kiken', meaning: 'Bahaya' },
+  { book: 'Irodori 2', kanji: '種類', kana: 'しゅるい', romaji: 'shurui', meaning: 'Jenis / Macam' },
+  { book: 'Irodori 2', kanji: '消す', kana: 'けす', romaji: 'kesu', meaning: 'Mematikan / Menghapus' },
+  { book: 'Irodori 2', kanji: '捨てる', kana: 'すてる', romaji: 'suteru', meaning: 'Membuang' },
+  { book: 'Irodori 2', kanji: '出す', kana: 'だす', romaji: 'dasu', meaning: 'Mengeluarkan' },
+  { book: 'Irodori 2', kanji: '分ける', kana: 'わける', romaji: 'wakeru', meaning: 'Memisahkan / Membagi' },
+  { book: 'Irodori 2', kanji: '燃える', kana: 'もえる', romaji: 'moeru', meaning: 'Terbakar' },
+  { book: 'Irodori 2', kanji: '決める', kana: 'きめる', romaji: 'kimeru', meaning: 'Memutuskan' },
+  { book: 'Irodori 2', kanji: '設定', kana: 'せってい', romaji: 'settei', meaning: 'Pengaturan' },
+  { book: 'Irodori 2', kanji: '地震', kana: 'じしん', romaji: 'jishin', meaning: 'Gempa bumi' },
+  { book: 'Irodori 2', kanji: '台風', kana: 'たいふう', romaji: 'taifuu', meaning: 'Topan / Badai' },
+  { book: 'Irodori 2', kanji: '外', kana: 'そと', romaji: 'soto', meaning: 'Luar' },
+  { book: 'Irodori 2', kanji: '声', kana: 'こえ', romaji: 'koe', meaning: 'Suara (manusia/hewan)' },
+  { book: 'Irodori 2', kanji: '危ない', kana: 'あぶない', romaji: 'abunai', meaning: 'Berbahaya' },
+  { book: 'Irodori 2', kanji: '大切', kana: 'たいせつ', romaji: 'taisetsu', meaning: 'Penting / Berharga' },
+  { book: 'Irodori 2', kanji: '心配', kana: 'しんぱい', romaji: 'shinpai', meaning: 'Khawatir' },
+  { book: 'Irodori 2', kanji: '集まる', kana: 'あつまる', romaji: 'atsumaru', meaning: 'Berkumpul' },
+  { book: 'Irodori 2', kanji: '進む', kana: 'すすむ', romaji: 'susumu', meaning: 'Maju / Melangkah maju' },
+  { book: 'Irodori 2', kanji: '最近', kana: 'さいきん', romaji: 'saikin', meaning: 'Akhir-akhir ini' },
+  { book: 'Irodori 2', kanji: '授業', kana: 'じゅぎょう', romaji: 'jugyou', meaning: 'Pelajaran di kelas' },
+  { book: 'Irodori 2', kanji: '問題', kana: 'もんだい', romaji: 'mondai', meaning: 'Masalah / Soal' },
+  { book: 'Irodori 2', kanji: '大変', kana: 'たいへん', romaji: 'taihen', meaning: 'Berat / Sulit / Sangat' },
+  { book: 'Irodori 2', kanji: '困る', kana: 'こまる', romaji: 'komaru', meaning: 'Kesulitan / Bingung' },
+  { book: 'Irodori 2', kanji: '違う', kana: 'ちがう', romaji: 'chigau', meaning: 'Berbeda / Salah' },
+  { book: 'Irodori 2', kanji: '慣れる', kana: 'なれる', romaji: 'nareru', meaning: 'Terbiasa' },
+  { book: 'Irodori 2', kanji: '増える', kana: 'ふえる', romaji: 'fueru', meaning: 'Bertambah' },
+  { book: 'Irodori 2', kanji: '笑う', kana: 'わらう', romaji: 'warau', meaning: 'Tertawa / Tersenyum' },
+  { book: 'Irodori 2', kanji: '苦労', kana: 'くろう', romaji: 'kurou', meaning: 'Jerih payah / Kesusahan' },
+  { book: 'Irodori 2', kanji: '希望', kana: 'きぼう', romaji: 'kibou', meaning: 'Harapan' },
+  { book: 'Irodori 2', kanji: '募集', kana: 'ぼしゅう', romaji: 'boshuu', meaning: 'Lowongan / Rekrutmen' },
+  { book: 'Irodori 2', kanji: '特に', kana: 'とくに', romaji: 'tokuni', meaning: 'Terutama / Khususnya' },
+  { book: 'Irodori 2', kanji: '住む', kana: 'すむ', romaji: 'sumu', meaning: 'Tinggal' },
+  { book: 'Irodori 2', kanji: '建てる', kana: 'たてる', romaji: 'tateru', meaning: 'Membangun' },
+  { book: 'Irodori 2', kanji: '続ける', kana: 'つづける', romaji: 'tsuzukeru', meaning: 'Melanjutkan' },
+  { book: 'Irodori 2', kanji: '考える', kana: 'かんがえる', romaji: 'kangaeru', meaning: 'Memikirkan' },
+  { book: 'Irodori 2', kanji: '役に立つ', kana: 'やくにたつ', romaji: 'yaku ni tatsu', meaning: 'Bermanfaat' },
+  { book: 'Irodori 2', kanji: '卒業', kana: 'そつぎょう', romaji: 'sotsugyou', meaning: 'Lulus sekolah/kuliah' },
+  { book: 'Irodori 2', kanji: '留学', kana: 'りゅうがく', romaji: 'ryuugaku', meaning: 'Studi ke luar negeri' }
+];
+
+let irodoriBookFilter = 'ALL';
+let irodoriStatusFilter = 'ALL';
+let irodoriSearchQuery = '';
+let irodoriMemorizedSet = new Set(JSON.parse(localStorage.getItem('mj_irodori_mem') || '[]'));
+let irodoriQuizPool = [];
+let irodoriQuizIdx = 0;
+let irodoriQuizScore = 0;
+let irodoriQuizLocked = false;
+
+function saveIrodoriProgress() {
+  localStorage.setItem('mj_irodori_mem', JSON.stringify([...irodoriMemorizedSet]));
+}
+
+function openIrodoriModal() {
+  closeIrodoriModal();
+  const modal = document.createElement('div');
+  modal.id = 'irodoriKanjiModal';
+  modal.className = 'fixed inset-0 z-[115] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4';
+  modal.onclick = (e) => { if (e.target === modal) closeIrodoriModal(); };
+
+  modal.innerHTML = `
+    <div class="theme-card w-full max-w-2xl rounded-3xl p-4 sm:p-5 border theme-border shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between border-b theme-border pb-3 shrink-0">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-accent-text">Kurikulum Japan Foundation</span>
+          <h3 class="text-lg sm:text-xl font-extrabold">Kanji Irodori 01 & 2</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="irodoriBadgeCount" class="text-[11px] font-bold px-2.5 py-1 rounded-full theme-accent-soft">0/0 Hafal</span>
+          <button type="button" onclick="closeIrodoriModal()" class="w-8 h-8 rounded-full theme-subcard flex items-center justify-center font-bold text-sm cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 py-2.5 border-b theme-border shrink-0">
+        <button type="button" onclick="setIrodoriTab('list')" id="tabIrodoriList" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg shadow">Daftar Kanji</button>
+        <button type="button" onclick="setIrodoriTab('quiz')" id="tabIrodoriQuiz" class="px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard">Kuis Kilat Irodori</button>
+      </div>
+
+      <div id="irodoriListSection" class="flex flex-col flex-1 min-h-0 pt-2.5 space-y-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0">
+          <select onchange="irodoriBookFilter = this.value; renderIrodoriList();" class="theme-subcard border theme-border rounded-xl px-2.5 py-2 text-xs font-semibold">
+            <option value="ALL">Semua Buku (341)</option>
+            <option value="Irodori 1">Irodori 01 (164)</option>
+            <option value="Irodori 2">Irodori 2 (177)</option>
+          </select>
+          <select onchange="irodoriStatusFilter = this.value; renderIrodoriList();" class="theme-subcard border theme-border rounded-xl px-2.5 py-2 text-xs font-semibold">
+            <option value="ALL">Semua Status</option>
+            <option value="MEM">Sudah Hafal</option>
+            <option value="UNMEM">Belum Hafal</option>
+          </select>
+          <input type="text" oninput="irodoriSearchQuery = this.value; renderIrodoriList();" placeholder="Cari kanji / arti..." class="col-span-2 sm:col-span-1 theme-subcard border theme-border rounded-xl px-3 py-2 text-xs">
+        </div>
+        <div id="irodoriGridContainer" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1"></div>
+      </div>
+
+      <div id="irodoriQuizSection" class="hidden flex-1 overflow-y-auto pt-3 space-y-3"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  renderIrodoriList();
+}
+
+function closeIrodoriModal() {
+  const el = document.getElementById('irodoriKanjiModal');
+  if (el) el.remove();
+}
+
+function setIrodoriTab(tab) {
+  const listSec = document.getElementById('irodoriListSection');
+  const quizSec = document.getElementById('irodoriQuizSection');
+  const btnList = document.getElementById('tabIrodoriList');
+  const btnQuiz = document.getElementById('tabIrodoriQuiz');
+  if (!listSec || !quizSec) return;
+
+  if (tab === 'list') {
+    listSec.classList.remove('hidden');
+    quizSec.classList.add('hidden');
+    btnList.className = 'px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg shadow';
+    btnQuiz.className = 'px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard';
+    renderIrodoriList();
+  } else {
+    listSec.classList.add('hidden');
+    quizSec.classList.remove('hidden');
+    btnQuiz.className = 'px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg shadow';
+    btnList.className = 'px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard';
+    startIrodoriQuiz();
+  }
+}
+
+function toggleIrodoriMem(key) {
+  if (irodoriMemorizedSet.has(key)) irodoriMemorizedSet.delete(key);
+  else irodoriMemorizedSet.add(key);
+  saveIrodoriProgress();
+  renderIrodoriList();
+}
+
+function renderIrodoriList() {
+  const container = document.getElementById('irodoriGridContainer');
+  const badge = document.getElementById('irodoriBadgeCount');
+  if (!container) return;
+
+  if (badge) {
+    badge.innerText = `${irodoriMemorizedSet.size}/${IRODORI_KANJI_DATA.length} Hafal`;
+  }
+
+  const q = irodoriSearchQuery.trim().toLowerCase();
+  const filtered = IRODORI_KANJI_DATA.filter(item => {
+    const key = `${item.book}_${item.kanji}_${item.meaning}`;
+    if (irodoriBookFilter !== 'ALL' && item.book !== irodoriBookFilter) return false;
+    if (irodoriStatusFilter === 'MEM' && !irodoriMemorizedSet.has(key)) return false;
+    if (irodoriStatusFilter === 'UNMEM' && irodoriMemorizedSet.has(key)) return false;
+    if (q) {
+      const hay = `${item.kanji} ${item.kana} ${item.romaji} ${item.meaning}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="col-span-full text-center py-8 text-xs opacity-70">Tidak ada kosakata Irodori yang sesuai filter.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((item, i) => {
+    const key = `${item.book}_${item.kanji}_${item.meaning}`;
+    const isMem = irodoriMemorizedSet.has(key);
+    const safeKanji = item.kanji.replace(/'/g, "\\'");
+    const safeKey = key.replace(/'/g, "\\'");
+    return `
+      <div class="theme-subcard rounded-2xl p-3 border theme-border flex flex-col justify-between gap-2">
+        <div onclick="toggleKanjiDetail('irodori-${i}', '${safeKanji}')" class="cursor-pointer">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-accent-soft">${item.book}</span>
+            <span class="text-[10px] font-bold theme-accent-text">Detail</span>
+          </div>
+          <div class="text-xl font-extrabold jp-text">${item.kanji}</div>
+          <div class="text-[11px] font-semibold theme-accent-text">${item.kana} (${item.romaji})</div>
+          <div class="text-xs opacity-90 mt-0.5">${item.meaning}</div>
+        </div>
+        <div class="flex items-center gap-1.5 pt-2 border-t theme-border">
+          <button type="button" onclick="speakText('${safeKanji}')" class="flex-1 py-1.5 rounded-xl theme-card text-[11px] font-bold">Dengar</button>
+          <button type="button" onclick="toggleIrodoriMem('${safeKey}')" class="flex-1 py-1.5 rounded-xl text-[11px] font-bold ${isMem ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'theme-card'}">
+            ${isMem ? 'Hafal' : 'Tandai Hafal'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function startIrodoriQuiz() {
+  const base = irodoriBookFilter === 'ALL'
+    ? [...IRODORI_KANJI_DATA]
+    : IRODORI_KANJI_DATA.filter(x => x.book === irodoriBookFilter);
+  irodoriQuizPool = base.sort(() => Math.random() - 0.5).slice(0, 15);
+  irodoriQuizIdx = 0;
+  irodoriQuizScore = 0;
+  renderIrodoriQuizQuestion();
+}
+
+function renderIrodoriQuizQuestion() {
+  const sec = document.getElementById('irodoriQuizSection');
+  if (!sec) return;
+  irodoriQuizLocked = false;
+
+  if (irodoriQuizIdx >= irodoriQuizPool.length) {
+    const pct = Math.round((irodoriQuizScore / irodoriQuizPool.length) * 100);
+    sec.innerHTML = `
+      <div class="theme-subcard rounded-2xl p-6 text-center space-y-3 border theme-border">
+        <div class="text-xs font-bold uppercase tracking-wider theme-accent-text">Selesai</div>
+        <div class="text-3xl font-extrabold">${pct}%</div>
+        <div class="text-xs opacity-80">Skor Benar: ${irodoriQuizScore} dari ${irodoriQuizPool.length} soal</div>
+        <button type="button" onclick="startIrodoriQuiz()" class="px-5 py-2.5 rounded-xl text-xs font-bold theme-accent-bg">Ulangi Kuis Irodori</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = irodoriQuizPool[irodoriQuizIdx];
+  const distractors = IRODORI_KANJI_DATA
+    .filter(x => x.meaning !== q.meaning && x.kanji !== q.kanji)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+  const options = [q, ...distractors].sort(() => Math.random() - 0.5);
+
+  sec.innerHTML = `
+    <div class="theme-subcard rounded-2xl p-5 text-center border theme-border space-y-1.5">
+      <div class="text-[11px] font-bold opacity-75">Soal ${irodoriQuizIdx + 1} / ${irodoriQuizPool.length} • ${q.book}</div>
+      <div class="text-3xl font-extrabold jp-text py-2">${q.kanji}</div>
+      <div id="irodoriQuizFb" class="text-xs font-bold min-h-[18px]"></div>
+    </div>
+    <div class="space-y-2">
+      ${options.map((opt, idx) => `
+        <button type="button" id="iroOpt_${idx}" onclick='answerIrodoriQuiz(${idx}, ${JSON.stringify(opt)}, ${JSON.stringify(q)})'
+          class="w-full theme-subcard p-3.5 rounded-xl text-xs font-bold border theme-border text-left transition">
+          <div>${opt.meaning}</div>
+        </button>
+      `).join('')}
+    </div>
+    <div class="flex justify-end pt-1">
+      <button type="button" id="iroNextBtn" onclick="irodoriQuizIdx++; renderIrodoriQuizQuestion();" class="hidden px-4 py-2 rounded-xl text-xs font-bold theme-accent-bg">Selanjutnya →</button>
+    </div>
+  `;
+}
+
+function answerIrodoriQuiz(idx, chosen, correct) {
+  if (irodoriQuizLocked) return;
+  irodoriQuizLocked = true;
+  speakText(correct.kanji);
+
+  const fb = document.getElementById('irodoriQuizFb');
+  const nextBtn = document.getElementById('irodoriNextBtn');
+  if (nextBtn) nextBtn.classList.remove('hidden');
+
+  document.querySelectorAll('[id^="iroOpt_"]').forEach(btn => {
+    btn.disabled = true;
+    if (btn.innerText.trim() === correct.meaning) {
+      btn.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-400');
+    }
+  });
+
+  const clickedBtn = document.getElementById(`iroOpt_${idx}`);
+  if (chosen.meaning === correct.meaning) {
+    irodoriQuizScore++;
+    if (fb) fb.innerHTML = `<span class="text-emerald-400">Benar! ${correct.kana} (${correct.romaji})</span>`;
+  } else {
+    if (clickedBtn) {
+      clickedBtn.classList.add('border-red-500', 'bg-red-500/15', 'text-red-400');
+      clickedBtn.innerHTML = `
+        <div>${chosen.meaning}</div>
+        <div class="text-[11px] font-normal text-rose-200/90 mt-1 pt-1 border-t border-rose-500/25">
+          <span class="uppercase tracking-wider text-[10px] font-bold text-rose-300 mr-1">Arti Asli:</span>
+          "${chosen.meaning}" adalah <span class="font-bold jp-text text-white">${chosen.kanji}</span> (${chosen.romaji})
+        </div>
+      `;
+    }
+    if (fb) fb.innerHTML = `<span class="text-red-400">Salah! Jawaban: ${correct.meaning} (${correct.kana})</span>`;
+  }
+}
+
+// Otomatis menyisipkan tombol "Kanji Irodori" di area menu utama
+(function injectIrodoriMenuButton() {
+  const attachBtn = () => {
+    if (document.getElementById('btnOpenIrodoriFeature')) return;
+    const targetArea = document.getElementById('vocabList')?.parentElement || document.querySelector('main') || document.body;
+    const bar = document.createElement('div');
+    bar.className = 'w-full max-w-4xl mx-auto px-4 mt-3 mb-1';
+    bar.innerHTML = `
+      <button type="button" id="btnOpenIrodoriFeature" onclick="openIrodoriModal()"
+        class="w-full theme-card border theme-border rounded-2xl p-3.5 flex items-center justify-between hover:opacity-95 active:scale-[0.99] transition shadow-sm">
+        <div class="text-left">
+          <div class="text-[10px] font-bold uppercase tracking-wider theme-accent-text">Materi Tambahan</div>
+          <div class="text-sm font-extrabold">Kanji Irodori 01 & 2 <span class="text-xs font-normal opacity-75">(341 Kosakata + Kuis)</span></div>
+        </div>
+        <span class="px-3 py-1.5 rounded-xl text-xs font-bold theme-accent-bg">Buka</span>
+      </button>
+    `;
+    targetArea.insertBefore(bar, targetArea.firstChild);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachBtn);
+  else attachBtn();
+})();
+            
 </script>
         
 
