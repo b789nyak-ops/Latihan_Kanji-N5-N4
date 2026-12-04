@@ -662,132 +662,143 @@
         </button>
     </div>
 
-    <!-- BAR PILIHAN FITUR TERPADU: LATIHAN & KUIS (OTOMATIS MUNCUL SAAT MASUK LATIHAN & KUIS) -->
-  <div id="latihanHubBar" style="margin-top: 14px !important; padding-top: 0 !important; position: relative; z-index: 30;" class="hidden max-w-3xl mx-auto px-3 sm:px-4 mb-4">
-    <div class="theme-card p-3 rounded-2xl border theme-border grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            <button onclick="switchLatihanFeature('tab-kuis')" id="latihan-btn-tab-kuis" class="latihan-sub-btn py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
-                ✅ Kuis Kosakata
-            </button>
-            <button onclick="switchLatihanFeature('tab-partikel')" id="latihan-btn-tab-partikel" class="latihan-sub-btn py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
-                🧩 Partikel
-            </button>
-            <button onclick="switchLatihanFeature('tab-membaca')" id="latihan-btn-tab-membaca" class="latihan-sub-btn py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
-                📖 Dokkai
-            </button>
-            <button onclick="switchLatihanFeature('tab-choukai')" id="latihan-btn-tab-choukai" class="latihan-sub-btn py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
-                🎧 Choukai
-            </button>
-            <button onclick="switchLatihanFeature('tab-menulis')" id="latihan-btn-tab-menulis" class="latihan-sub-btn col-span-2 sm:col-span-1 py-2 px-2.5 rounded-xl text-xs font-bold transition text-center">
-                ✍️ Menulis
-            </button>
-        </div>
-    </div>
+<!-- BAR PILIHAN FITUR TERPADU: LATIHAN & KUIS (OTOMATIS MUNCUL SAAT MASUK LATIHAN & KUIS) -->
+<div id="latihanHubBar" style="margin-top: 14px !important; padding-top: 0 !important; position: relative; z-index: 30;" class="hidden max-w-3xl mx-auto px-3 sm:px-4 mb-3">
+  <div class="theme-card p-2.5 rounded-2xl border theme-border grid grid-cols-2 sm:grid-cols-3 gap-2">
+    <button onclick="switchLatihanFeature('tab-kuis')" id="latihan-btn-tab-kuis" class="latihan-sub-btn py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 theme-accent-bg shadow">
+      ✓ Kuis Kosakata
+    </button>
+    <button onclick="switchLatihanFeature('tab-partikel')" id="latihan-btn-tab-partikel" class="latihan-sub-btn py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 theme-subcard">
+      🧩 Partikel
+    </button>
+    <button onclick="switchLatihanFeature('tab-membaca')" id="latihan-btn-tab-membaca" class="latihan-sub-btn py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 theme-subcard">
+      📖 Dokkai
+    </button>
+    <button onclick="switchLatihanFeature('tab-choukai')" id="latihan-btn-tab-choukai" class="latihan-sub-btn py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 theme-subcard">
+      🎧 Choukai
+    </button>
+    <button onclick="switchLatihanFeature('tab-menulis')" id="latihan-btn-tab-menulis" class="latihan-sub-btn py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 theme-subcard">
+      ✍️ Menulis
+    </button>
+    <button onclick="openIrodoriModal('quiz')" id="latihan-btn-tab-irodori" class="latihan-sub-btn py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 theme-subcard">
+      <span class="jp-text font-extrabold theme-accent-text">彩</span> Kuis Irodori
+    </button>
+  </div>
+</div>
 
   <main class="max-w-3xl mx-auto px-3 sm:px-4" style="padding-top: 20px;">
       
-        <!-- BERANDA UTAMA (HOME DASHBOARD - SEMUA FITUR DALAM GRID 2 KOLOM) -->
-        <section id="hub-beranda-view" style="padding-top: 96px;" class="space-y-4 mt-4 animate-fade-in">
-            <!-- Banner Sambutan -->
-            <div class="theme-card rounded-3xl p-5 shadow-md border theme-border relative overflow-hidden">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <span class="inline-block text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full theme-accent-soft mb-1.5">Master Japan • N5 & N4</span>
-                        <h2 class="text-xl font-extrabold leading-snug">Konnichiwa! Mau latihan apa hari ini?</h2>
-                        <p class="text-xs theme-text-muted mt-1">Pilih fitur latihan, kuis, atau bank materi di bawah ini.</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-2xl theme-accent-soft flex items-center justify-center shrink-0">
-                        <svg class="w-7 h-7 theme-accent-text animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
+        <!-- BERANDA UTAMA (HOME DASHBOARD - SEMUA FITUR DALAM GRID 2 KOLOM RINGKAS) -->
+<section id="hub-beranda-view" style="padding-top: 96px;" class="space-y-2.5 mt-3 animate-fade-in">
+  <!-- Banner Sambutan Ringkas -->
+  <div class="theme-card rounded-2xl p-3.5 shadow-md border theme-border relative overflow-hidden">
+    <div class="flex items-center justify-between gap-2.5">
+      <div>
+        <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full theme-accent-soft mb-1">Dashboard Belajar</span>
+        <h2 class="text-base sm:text-lg font-extrabold leading-snug">Konnichiwa! Mau latihan apa hari ini?</h2>
+        <p class="text-[11px] theme-text-muted mt-0.5">Pilih fitur latihan, kuis, atau bank materi di bawah ini.</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl theme-accent-soft flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 theme-accent-text animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
 
-          <!-- Grid 2 Kolom 6 Kartu Utama -->
-            <div class="grid grid-cols-2 gap-3">
-          
-          <!-- 0. Hiragana & Katakana (Kartu Penuh di Atas Bank Kosakata) -->
-                <button onclick="jumpToFeature('kana', 'tab-kana')" class="col-span-2 theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 font-extrabold text-lg jp-text group-hover:scale-110 transition-transform">
-                            あア
-                        </div>
-                        <div>
-                            <div class="font-bold text-sm">Hiragana & Katakana (Kana)</div>
-                            <p class="text-[11px] theme-text-muted mt-0.5 leading-relaxed">Tabel lengkap (dasar, teng-teng, maru, ya-yu-yo), kuis tebak huruf, & latihan menulis.</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-bold theme-accent-text shrink-0">Buka →</span>
-                </button>
+  <!-- Grid 2 Kolom Kompak & Seragam -->
+  <div class="grid grid-cols-2 gap-2">
+    <!-- 0. Hiragana & Katakana -->
+    <button onclick="jumpToFeature('kana', 'tab-kana')" class="col-span-2 theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition flex items-center justify-between gap-2.5 active:scale-[0.99]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-extrabold jp-text text-sm shrink-0">
+          あア
+        </div>
+        <div>
+          <div class="font-bold text-xs sm:text-sm">Hiragana & Katakana (Kana)</div>
+          <p class="text-[10.5px] theme-text-muted mt-0.5 leading-tight">Tabel lengkap, kuis tebak huruf, & latihan menulis.</p>
+        </div>
+      </div>
+      <span class="text-[11px] font-bold theme-accent-text shrink-0">Buka →</span>
+    </button>
 
-                <!-- 1. Bank Kosakata (Bab 1-25 & 26-50) -->
-                <button onclick="jumpToFeature('kosakata', 'tab-daftar')" class="theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm">
-                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
-                    </div>
-                    <div class="font-bold text-sm">Bank Kosakata</div>
-                    <p class="text-[11px] theme-text-muted mt-1 leading-relaxed">Daftar kotoba Minna no Nihongo Bab 1–25 & 26–50.</p>
-                </button>
+    <!-- 1. Bank Kosakata (Bab 1-25 & 26-50) -->
+    <button onclick="jumpToFeature('kosakata', 'tab-daftar')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Bank Kosakata</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">Daftar kotoba Minna no Nihongo Bab 1–25 & 26–50.</p>
+    </button>
 
-                <!-- 2. Tata Bahasa (Bunpou) -->
-                <button onclick="jumpToFeature('pustaka', 'tab-bunpou')" class="theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                    </div>
-                    <div class="font-bold text-sm">Tata Bahasa (Bunpou)</div>
-                    <p class="text-[11px] theme-text-muted mt-1 leading-relaxed">Rumus pola kalimat lengkap Bab 1–25 & Bab 26–50.</p>
-                </button>
+    <!-- 2. Tata Bahasa (Bunpou) -->
+    <button onclick="jumpToFeature('pustaka', 'tab-bunpou')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Tata Bahasa (Bunpou)</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">Rumus pola kalimat lengkap Bab 1–25 & Bab 26–50.</p>
+    </button>
 
-                <!-- 3. Kartu Flashcard -->
-                <button onclick="jumpToFeature('belajar', 'tab-flashcard')" class="theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <div class="font-bold text-sm">Kartu Flashcard</div>
-                    <p class="text-[11px] theme-text-muted mt-1 leading-relaxed">Hafalan kartu bolak-balik N5 & N4 dengan audio.</p>
-                </button>
+    <!-- 3. Kartu Flashcard -->
+    <button onclick="jumpToFeature('belajar', 'tab-flashcard')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Kartu Flashcard</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">Hafalan kartu bolak-balik N5 & N4 dengan audio.</p>
+    </button>
 
-                <!-- 4. Latihan & Kuis (Wadah Terpadu: Kuis, Partikel, Dokkai, Choukai, Menulis) -->
-                <button onclick="jumpToFeature('latihan', 'tab-kuis')" class="theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm">
-                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <div class="font-bold text-sm">Latihan & Kuis</div>
-                    <p class="text-[11px] theme-text-muted mt-1 leading-relaxed">Kuis kosakata, partikel, membaca, choukai, & menulis.</p>
-                </button>
+    <!-- 4. Latihan & Kuis -->
+    <button onclick="jumpToFeature('latihan', 'tab-kuis')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Latihan & Kuis</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">Kuis kosakata, Irodori, partikel, dokkai, & menulis.</p>
+    </button>
 
-                <!-- 5. Konjugasi Kata Kerja -->
-                <button onclick="jumpToFeature('pustaka', 'tab-konjugasi')" class="theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm">
-                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-                        </svg>
-                    </div>
-                    <div class="font-bold text-sm">Konjugasi Kata Kerja</div>
-                    <p class="text-[11px] theme-text-muted mt-1 leading-relaxed">13 bentuk perubahan kata kerja Golongan 1, 2, & 3.</p>
-                </button>
+    <!-- 5. Konjugasi Kata Kerja -->
+    <button onclick="jumpToFeature('pustaka', 'tab-konjugasi')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+        </svg>
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Konjugasi Kata Kerja</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">13 bentuk perubahan kata kerja Golongan 1, 2, & 3.</p>
+    </button>
 
-                <!-- 6. Simulasi Ujian JLPT / JFT -->
-                <button onclick="jumpToFeature('ujian', 'tab-jlpt')" class="theme-card rounded-2xl p-4 text-left border theme-border hover:border-sky-400/50 transition group shadow-sm">
-                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
-                    </div>
-                    <div class="font-bold text-sm">Simulasi JLPT / JFT</div>
-                    <p class="text-[11px] theme-text-muted mt-1 leading-relaxed">Ujian lengkap 4 sesi dengan timer & penilaian skor.</p>
-                </button>
-            </div>
-                
-        </section>
+    <!-- 6. Simulasi Ujian JLPT / JFT -->
+    <button onclick="jumpToFeature('ujian', 'tab-jlpt')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Simulasi JLPT / JFT</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">Ujian lengkap 4 sesi dengan timer & penilaian skor.</p>
+    </button>
+
+    <!-- 7. Kanji Irodori 01 & 2 (Seukuran Persis dengan Grid Lainnya) -->
+    <button onclick="openIrodoriModal('list')" class="theme-card rounded-2xl p-3 text-left border theme-border hover:border-sky-400/50 transition active:scale-[0.98]">
+      <div class="w-8 h-8 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center mb-2 font-extrabold jp-text text-sm">
+        彩
+      </div>
+      <div class="font-bold text-xs sm:text-sm">Kanji Irodori 01 & 2</div>
+      <p class="text-[10.5px] theme-text-muted mt-0.5 leading-snug">341 kosakata kanji Irodori 1 & 2 beserta filosofi.</p>
+    </button>
+  </div>
+</section>
+      
 
         <!-- TAB 1: FLASHCARD (HAPUS 'active' AGAR TIDAK IKUT MUNCUL DI BERANDA) -->
         <section id="tab-flashcard" class="tab-content hidden">
@@ -10661,110 +10672,6 @@ function answerIrodoriQuiz(idx, chosen, correct) {
   }
 }
 
-(function setupHomeAndQuizIrodoriLayout() {
-  const applyLayout = () => {
-    const oldBar = document.getElementById('btnOpenIrodoriFeature');
-    if (oldBar && oldBar.parentElement) oldBar.parentElement.remove();
-
-    // 1. Cari grid menu utama di Beranda
-    const allCards = [...document.querySelectorAll('div, button, a')];
-    const bankCard = allCards.find(el =>
-      el.children.length >= 2 &&
-      el.textContent.includes('Bank Kosakata') &&
-      el.textContent.includes('Daftar kotoba Minna no Nihongo')
-    );
-
-    if (bankCard && bankCard.parentElement) {
-      const homeGrid = bankCard.parentElement;
-      const homeContainer = homeGrid.parentElement;
-
-      // Perkecil banner atas (Hiragana & Katakana) jika berada tepat di atas grid utama
-      if (homeContainer) {
-        [...homeContainer.children].forEach(sec => {
-          if (sec === homeGrid) return;
-          if (sec.textContent.includes('Hiragana & Katakana') || sec.textContent.includes('Pilih fitur latihan')) {
-            sec.classList.remove('p-5', 'p-6', 'mb-4', 'mb-5', 'rounded-3xl');
-            sec.classList.add('p-3', 'mb-2.5', 'rounded-2xl');
-            sec.querySelectorAll('h2, h3').forEach(h => {
-              h.classList.remove('text-lg', 'text-xl');
-              h.classList.add('text-sm');
-            });
-            sec.querySelectorAll('p').forEach(p => {
-              p.classList.remove('text-sm', 'mt-1');
-              p.classList.add('text-[11px]', 'leading-tight', 'mt-0.5');
-            });
-          }
-        });
-      }
-
-      // Perkecil semua kartu di dalam grid Beranda
-      homeGrid.classList.remove('gap-4', 'gap-5', 'gap-3');
-      homeGrid.classList.add('gap-2');
-
-      [...homeGrid.children].forEach(card => {
-        card.classList.remove('p-5', 'p-6', 'p-4', 'rounded-3xl');
-        card.classList.add('p-2.5', 'rounded-2xl');
-
-        const iconBox = card.querySelector('div:first-child');
-        if (iconBox) {
-          iconBox.classList.remove('w-12', 'h-12', 'w-11', 'h-11', 'mb-4', 'mb-3', 'mb-2');
-          iconBox.classList.add('w-8', 'h-8', 'mb-1.5');
-        }
-
-        const titleEl = card.querySelector('h3, h4, .font-bold');
-        if (titleEl) {
-          titleEl.classList.remove('text-lg', 'text-xl', 'text-base');
-          titleEl.classList.add('text-[13px]', 'leading-tight');
-        }
-
-        const descEl = card.querySelector('p');
-        if (descEl) {
-          descEl.classList.remove('text-sm', 'text-xs', 'mt-2', 'mt-1.5');
-          descEl.classList.add('text-[10.5px]', 'leading-snug', 'mt-1');
-        }
-      });
-
-      // Tambahkan kartu grid "Kanji Irodori" sejajar dengan kartu grid lainnya
-      if (!document.getElementById('homeGridIrodoriCard')) {
-        const iroCard = document.createElement('div');
-        iroCard.id = 'homeGridIrodoriCard';
-        iroCard.onclick = () => openIrodoriModal('list');
-        iroCard.className = 'theme-card border theme-border rounded-2xl p-2.5 cursor-pointer hover:opacity-95 active:scale-[0.98] transition';
-        iroCard.innerHTML = `
-          <div class="w-8 h-8 mb-1.5 rounded-xl theme-accent-soft flex items-center justify-center font-extrabold jp-text text-xs theme-accent-text">
-            彩
-          </div>
-          <h3 class="text-[13px] font-extrabold leading-tight">Kanji Irodori</h3>
-          <p class="text-[10.5px] opacity-75 leading-snug mt-1">341 kosakata Kanji Irodori 01 & 2 beserta filosofi.</p>
-        `;
-        homeGrid.appendChild(iroCard);
-      }
-    }
-
-    // 2. Sisipkan grid "Kuis Irodori" di dalam menu Latihan & Kuis
-    const kuisKosakataBtn = [...document.querySelectorAll('button, div')].find(el =>
-      el.textContent.trim().includes('Kuis Kosakata') &&
-      el.parentElement &&
-      el.parentElement.textContent.includes('Partikel') &&
-      el.parentElement.textContent.includes('Menulis')
-    );
-
-    if (kuisKosakataBtn && kuisKosakataBtn.parentElement && !document.getElementById('quizGridIrodoriBtn')) {
-      const quizSubGrid = kuisKosakataBtn.parentElement;
-      const iroQuizBtn = document.createElement('button');
-      iroQuizBtn.type = 'button';
-      iroQuizBtn.id = 'quizGridIrodoriBtn';
-      iroQuizBtn.onclick = () => openIrodoriModal('quiz');
-      iroQuizBtn.className = kuisKosakataBtn.className.replace('col-span-2', '');
-      iroQuizBtn.innerHTML = `<span class="font-bold jp-text theme-accent-text mr-1">彩</span> Kuis Irodori`;
-      quizSubGrid.appendChild(iroQuizBtn);
-    }
-  };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyLayout);
-  else applyLayout();
-})();
-            
 </script>
         
 
