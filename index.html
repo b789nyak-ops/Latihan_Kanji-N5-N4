@@ -6313,6 +6313,7 @@ async function toggleKanjiDetail(uniqueId, kanjiWord) {
   const modal = document.createElement('div');
   modal.id = 'kanjiDetailModal';
   modal.className = 'fixed inset-0 z-[120] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4';
+  modal.style.zIndex = '99999';
   modal.onclick = (e) => { if (e.target === modal) closeKanjiModal(); };
 
   modal.innerHTML = `
@@ -10535,10 +10536,11 @@ function formatJftKana(txt, allow) {
 
 function startModernJftCbt(sessionNum) {
   var sel = document.getElementById('exam-selector');
-  if (sel) sel.classList.add('hidden');
+  if (sel) sel.style.display = 'none';
   var box = document.getElementById('jft-modern-cbt-arena');
   if (!box) return;
   box.classList.remove('hidden');
+  box.style.display = 'block';
 
   var pool1 = (typeof IRODORI_KANJI_DATA !== 'undefined' && IRODORI_KANJI_DATA.length >= 12)
     ? IRODORI_KANJI_DATA.slice()
@@ -10709,9 +10711,15 @@ function exitModernJftCbt() {
   if (jftTimer) clearInterval(jftTimer);
   jftState = null;
   var box = document.getElementById('jft-modern-cbt-arena');
-  if (box) box.classList.add('hidden');
+  if (box) {
+    box.classList.add('hidden');
+    box.style.display = 'none';
+  }
   var sel = document.getElementById('exam-selector');
-  if (sel) sel.classList.remove('hidden');
+  if (sel) {
+    sel.classList.remove('hidden');
+    sel.style.display = 'block';
+  }
 }
 
 function finishModernJftCbt(isTimeout) {
