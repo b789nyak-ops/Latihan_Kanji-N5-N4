@@ -1357,36 +1357,54 @@
     <p class="text-xs theme-text-muted">Standar penilaian Japan Foundation (Skala 10–250 Poin • Batas Lulus ≥ 200)</p>
   </div>
 
-  <!-- Ringkasan 4 Sesi Resmi JFT-Basic -->
+  <!-- 4 Kartu Sesi (Bisa Diklik 1 per 1 untuk Latihan Per Sesi) -->
   <div class="grid grid-cols-2 gap-2 text-left">
-    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-      <div class="text-[10px] font-bold theme-accent-text">SESI 1 • 12 SOAL</div>
+    <button type="button" onclick="startModernJftCbt(1)"
+      class="theme-subcard p-3 rounded-xl border theme-border hover:border-sky-400/60 active:scale-[0.98] transition text-left">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-bold theme-accent-text">SESI 1 • 12 SOAL</span>
+        <span class="text-[10px] font-bold opacity-60">Mulai →</span>
+      </div>
       <div class="text-xs font-extrabold mt-0.5">Huruf & Kosakata</div>
       <div class="text-[10.5px] opacity-75">Kanji rambu, kerja & arti praktis</div>
-    </div>
-    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-      <div class="text-[10px] font-bold theme-accent-text">SESI 2 • 12 SOAL</div>
+    </button>
+
+    <button type="button" onclick="startModernJftCbt(2)"
+      class="theme-subcard p-3 rounded-xl border theme-border hover:border-sky-400/60 active:scale-[0.98] transition text-left">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-bold theme-accent-text">SESI 2 • 12 SOAL</span>
+        <span class="text-[10px] font-bold opacity-60">Mulai →</span>
+      </div>
       <div class="text-xs font-extrabold mt-0.5">Percakapan & Ekspresi</div>
       <div class="text-[10.5px] opacity-75">Dialog kantor, klinik & keigo dasar</div>
-    </div>
-    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-      <div class="text-[10px] font-bold theme-accent-text">SESI 3 • 12 SOAL</div>
+    </button>
+
+    <button type="button" onclick="startModernJftCbt(3)"
+      class="theme-subcard p-3 rounded-xl border theme-border hover:border-sky-400/60 active:scale-[0.98] transition text-left">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-bold theme-accent-text">SESI 3 • 12 SOAL</span>
+        <span class="text-[10px] font-bold opacity-60">Mulai →</span>
+      </div>
       <div class="text-xs font-extrabold mt-0.5">Pendengaran (Choukai)</div>
       <div class="text-[10.5px] opacity-75">Audio pengumuman & instruksi (2x putar)</div>
-    </div>
-    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-      <div class="text-[10px] font-bold theme-accent-text">SESI 4 • 14 SOAL</div>
+    </button>
+
+    <button type="button" onclick="startModernJftCbt(4)"
+      class="theme-subcard p-3 rounded-xl border theme-border hover:border-sky-400/60 active:scale-[0.98] transition text-left">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-bold theme-accent-text">SESI 4 • 14 SOAL</span>
+        <span class="text-[10px] font-bold opacity-60">Mulai →</span>
+      </div>
       <div class="text-xs font-extrabold mt-0.5">Pemahaman Bacaan</div>
       <div class="text-[10.5px] opacity-75">Pengumuman, memo shift, label & aturan</div>
-    </div>
+    </button>
   </div>
 
-  <!-- Tombol Mulai Simulasi -->
-  <button type="button" onclick="startModernJftCbt()"
+  <!-- Tombol Mulai Simulasi Penuh 4 Sesi -->
+  <button type="button" onclick="startModernJftCbt(0)"
     class="w-full py-3.5 px-4 rounded-xl text-sm font-extrabold theme-accent-bg shadow-md hover:opacity-95 active:scale-[0.99] transition">
-    Mulai Simulasi JFT-Basic (50 Soal • 60 Menit)
+    Mulai Simulasi Penuh 4 Sesi (50 Soal • 60 Menit)
   </button>
-</div>
 
               <!-- ARENA UJIAN & HASIL SKOR CBT JFT-BASIC -->
   <div id="jft-modern-cbt-arena" class="hidden theme-card p-4 sm:p-5 rounded-2xl shadow-sm mt-4 space-y-3 border theme-border"></div>
@@ -10772,7 +10790,15 @@ const JFT_SESSION4_DOKKAI = [
 let jftCbtState = null;
 let jftTimerInterval = null;
 
-function buildJftModernQuestions() {
+function formatJftTextWithKana(text, allowKana = true) {
+  if (!text) return '';
+  if (allowKana && typeof formatSentenceWithKana === 'function') {
+    return formatSentenceWithKana(text);
+  }
+  return text;
+}
+
+function buildJftModernQuestions(targetSession = 0) {
   const shuffleArr = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
   // SESI 1: 12 Soal Huruf & Kosakata (Irodori 01 & 2 + Master Data)
@@ -10791,6 +10817,7 @@ function buildJftModernQuestions() {
         session: 1,
         sessionName: 'Sesi 1: Huruf & Kosakata',
         sub: `Cara Baca Kanji (${item.book || 'JFT'})`,
+        noKanaPrompt: true, // Jangan tampilkan furigana di soal tebak baca kanji
         q: `「${item.kanji}」の読み方はどれですか。\n（意味：${item.meaning}）`,
         opts: rawOpts.map(o => `${o.kana}（${o.romaji}）`),
         ans: rawOpts.findIndex(o => o.kanji === item.kanji),
@@ -10801,7 +10828,8 @@ function buildJftModernQuestions() {
         session: 1,
         sessionName: 'Sesi 1: Huruf & Kosakata',
         sub: `Makna Kosakata (${item.book || 'JFT'})`,
-        q: `「${item.kanji}（${item.kana}）」の意味はどれですか。`,
+        noKanaPrompt: false,
+        q: `「${item.kanji}」の意味はどれですか。`,
         opts: rawOpts.map(o => o.meaning),
         ans: rawOpts.findIndex(o => o.kanji === item.kanji),
         exp: `「${item.kanji}（${item.kana}）」 artinya adalah "${item.meaning}".`
@@ -10841,18 +10869,25 @@ function buildJftModernQuestions() {
     ...x
   }));
 
+  if (targetSession === 1) return s1;
+  if (targetSession === 2) return s2;
+  if (targetSession === 3) return s3;
+  if (targetSession === 4) return s4;
   return [...s1, ...s2, ...s3, ...s4];
 }
 
-function startModernJftCbt() {
-  const questions = buildJftModernQuestions();
+function startModernJftCbt(targetSession = 0) {
+  const questions = buildJftModernQuestions(targetSession);
+  const durationMinutes = targetSession === 0 ? 60 : 15;
+
   jftCbtState = {
+    targetSession,
     questions,
     answers: new Array(questions.length).fill(null),
     flags: new Array(questions.length).fill(false),
     audioPlays: new Array(questions.length).fill(0),
     idx: 0,
-    secondsLeft: 60 * 60, // 60 menit resmi JFT-Basic
+    secondsLeft: durationMinutes * 60,
     showNavGrid: false
   };
 
@@ -10910,8 +10945,8 @@ function renderModernJftQuestion() {
         <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">${q.docType}</span>
         <span class="text-[10px] opacity-60">Dokumen Bacaan</span>
       </div>
-      <div class="text-xs sm:text-sm font-extrabold text-amber-300 jp-text">${q.docTitle}</div>
-      <div class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line jp-text text-slate-100">${q.docBody}</div>
+      <div class="text-xs sm:text-sm font-extrabold text-amber-300 jp-text">${formatJftTextWithKana(q.docTitle, true)}</div>
+      <div class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line jp-text text-slate-100">${formatJftTextWithKana(q.docBody, true)}</div>
     </div>
   ` : '';
 
@@ -10934,7 +10969,7 @@ function renderModernJftQuestion() {
         <span>Peta Soal CBT (${answeredCount}/${questions.length} Terjawab)</span>
         <span class="text-amber-400">Kuning = Ditandai</span>
       </div>
-      <div class="grid grid-cols-10 gap-1">
+      <div class="grid grid-cols-7 sm:grid-cols-10 gap-1">
         ${questions.map((_, n) => {
           let cls = 'theme-card opacity-75';
           if (n === idx) cls = 'ring-2 ring-sky-400 font-extrabold theme-accent-bg';
@@ -10966,8 +11001,8 @@ function renderModernJftQuestion() {
     ${docCardHtml}
     ${audioCardHtml}
 
-    <!-- Pertanyaan -->
-    <div class="text-sm sm:text-base font-bold leading-relaxed whitespace-pre-line jp-text pt-1">${q.q}</div>
+    <!-- Pertanyaan (Mendukung Tombol Kana ON/OFF) -->
+    <div class="text-sm sm:text-base font-bold leading-relaxed whitespace-pre-line jp-text pt-1">${formatJftTextWithKana(q.q, !q.noKanaPrompt)}</div>
 
     <!-- Pilihan Jawaban A-D -->
     <div class="space-y-2">
@@ -10979,7 +11014,7 @@ function renderModernJftQuestion() {
             <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? 'theme-accent-bg' : 'theme-card'}">
               ${String.fromCharCode(65 + optIdx)}
             </span>
-            <span class="jp-text">${opt}</span>
+            <span class="jp-text">${formatJftTextWithKana(opt, true)}</span>
           </button>
         `;
       }).join('')}
@@ -11026,7 +11061,7 @@ function finishModernJftCbt(isTimeout) {
   }
 
   if (jftTimerInterval) clearInterval(jftTimerInterval);
-  const { questions, answers } = jftCbtState;
+  const { questions, answers, targetSession } = jftCbtState;
 
   let totalCorrect = 0;
   const sessionStats = { 1: { ok: 0, tot: 0 }, 2: { ok: 0, tot: 0 }, 3: { ok: 0, tot: 0 }, 4: { ok: 0, tot: 0 } };
@@ -11039,7 +11074,6 @@ function finishModernJftCbt(isTimeout) {
     }
   });
 
-  // Konversi ke skala resmi JFT-Basic (10 - 250 poin, batas lulus >= 200)
   const jftScore = Math.max(10, Math.round((totalCorrect / questions.length) * 250));
   const passed = jftScore >= 200;
 
@@ -11053,24 +11087,26 @@ function finishModernJftCbt(isTimeout) {
       <p class="text-xs opacity-75">Batas Kelulusan Resmi: <strong>200 Poin</strong> • Benar ${totalCorrect} dari ${questions.length} soal</p>
     </div>
 
-    <div class="grid grid-cols-2 gap-2">
-      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-        <div class="text-[10px] opacity-70">Sesi 1 • Huruf & Kosakata</div>
-        <div class="text-sm font-extrabold">${sessionStats[1].ok} / ${sessionStats[1].tot} Benar</div>
+    ${targetSession === 0 ? `
+      <div class="grid grid-cols-2 gap-2">
+        <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+          <div class="text-[10px] opacity-70">Sesi 1 • Huruf & Kosakata</div>
+          <div class="text-sm font-extrabold">${sessionStats[1].ok} / ${sessionStats[1].tot} Benar</div>
+        </div>
+        <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+          <div class="text-[10px] opacity-70">Sesi 2 • Percakapan</div>
+          <div class="text-sm font-extrabold">${sessionStats[2].ok} / ${sessionStats[2].tot} Benar</div>
+        </div>
+        <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+          <div class="text-[10px] opacity-70">Sesi 3 • Choukai</div>
+          <div class="text-sm font-extrabold">${sessionStats[3].ok} / ${sessionStats[3].tot} Benar</div>
+        </div>
+        <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+          <div class="text-[10px] opacity-70">Sesi 4 • Dokkai</div>
+          <div class="text-sm font-extrabold">${sessionStats[4].ok} / ${sessionStats[4].tot} Benar</div>
+        </div>
       </div>
-      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-        <div class="text-[10px] opacity-70">Sesi 2 • Percakapan</div>
-        <div class="text-sm font-extrabold">${sessionStats[2].ok} / ${sessionStats[2].tot} Benar</div>
-      </div>
-      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-        <div class="text-[10px] opacity-70">Sesi 3 • Choukai</div>
-        <div class="text-sm font-extrabold">${sessionStats[3].ok} / ${sessionStats[3].tot} Benar</div>
-      </div>
-      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
-        <div class="text-[10px] opacity-70">Sesi 4 • Dokkai</div>
-        <div class="text-sm font-extrabold">${sessionStats[4].ok} / ${sessionStats[4].tot} Benar</div>
-      </div>
-    </div>
+    ` : ''}
 
     <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
       <div class="text-xs font-extrabold uppercase tracking-wider theme-accent-text">Pembahasan Soal</div>
@@ -11083,9 +11119,9 @@ function finishModernJftCbt(isTimeout) {
               <span>No. ${i + 1} (${q.sub})</span>
               <span class="${isOk ? 'text-emerald-400' : 'text-rose-400'}">${isOk ? 'Benar' : 'Salah'}</span>
             </div>
-            <div class="jp-text opacity-90">${q.q}</div>
-            <div class="text-[11px] text-emerald-400 font-semibold">Jawaban Benar: ${q.opts[q.ans]}</div>
-            ${!isOk ? `<div class="text-[11px] text-rose-400">Jawaban Kamu: ${userAns !== null ? q.opts[userAns] : '(Kosong)'}</div>` : ''}
+            <div class="jp-text opacity-90">${formatJftTextWithKana(q.q, true)}</div>
+            <div class="text-[11px] text-emerald-400 font-semibold">Jawaban Benar: ${formatJftTextWithKana(q.opts[q.ans], true)}</div>
+            ${!isOk ? `<div class="text-[11px] text-rose-400">Jawaban Kamu: ${userAns !== null ? formatJftTextWithKana(q.opts[userAns], true) : '(Kosong)'}</div>` : ''}
             <div class="text-[11px] opacity-75 pt-1 border-t theme-border">${q.exp}</div>
           </div>
         `;
@@ -11094,10 +11130,24 @@ function finishModernJftCbt(isTimeout) {
 
     <div class="flex gap-2 pt-2">
       <button type="button" onclick="exitModernJftCbt()" class="flex-1 py-2.5 rounded-xl text-xs font-bold theme-subcard">Kembali ke Menu Ujian</button>
-      <button type="button" onclick="startModernJftCbt()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold theme-accent-bg">Ulangi Simulasi JFT</button>
+      <button type="button" onclick="startModernJftCbt(${targetSession})" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold theme-accent-bg">Ulangi Sesi Ini</button>
     </div>
   `;
 }
+
+// Otomatis refresh tampilan soal JFT saat tombol "あ Kana: ON/OFF" di header diklik
+document.addEventListener('DOMContentLoaded', () => {
+  const kanaBtn = document.getElementById('btnKanaToggle');
+  if (kanaBtn) {
+    kanaBtn.addEventListener('click', () => {
+      setTimeout(() => {
+        if (jftCbtState && document.getElementById('jft-modern-cbt-arena') && !document.getElementById('jft-modern-cbt-arena').classList.contains('hidden')) {
+          renderModernJftQuestion();
+        }
+      }, 30);
+    });
+  }
+});
 
 
 </script>
