@@ -10430,7 +10430,7 @@ function renderIrodoriQuizBody() {
     </div>
     <div class="space-y-2">
       ${options.map((opt, idx) => `
-        <button type="button" id="iroOpt_${idx}" onclick="answerIrodoriQuiz(${idx}, ${JSON.stringify(opt).replace(/"/g, '&quot;')}, ${JSON.stringify(q).replace(/"/g, '&quot;')})"
+        <button type="button" id="iroOpt_${idx}" onclick="answerIrodoriQuiz(${idx}, window._currentIroOpts[${idx}], window._currentIroQ)"
           class="w-full theme-subcard p-3 rounded-xl text-xs font-bold border theme-border text-left transition">
           <div>${opt.meaning}</div>
         </button>
