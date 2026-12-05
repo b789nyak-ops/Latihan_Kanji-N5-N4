@@ -10670,15 +10670,7 @@ function renderModernJftQuestion() {
   }
 
   var abcd = ['A', 'B', 'C', 'D'];
-  var optsHtml = '';
-  for (var k = 0; k < q.opts.length; k++) {
-    var sel = jftState.answers[jftState.idx] === k;
-    optsHtml += '<button type="button" onclick="jftState.answers[' + jftState.idx + ']=' + k + '; renderModernJftQuestion();" ' +
-      'class="w-full p-3 rounded-xl text-left text-xs font-semibold border flex items-center gap-2.5 ' + (sel ? 'border-sky-400 bg-sky-500/20' : 'theme-subcard theme-border') + '">' +
-      '<span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold ' + (sel ? 'theme-accent-bg' : 'theme-card') + '">' + abcd[k] + '</span>' +
-      '<span class="jp-text">' + formatJftKana(q.opts[k], true) + '</span>' +
-      '</button>';
-  }
+  var optsHtml = ''; for (var k = 0; k < q.opts.length; k++) { var sel = jftState.answers[jftState.idx] === k; optsHtml += '<button type="button" onclick="jftState.answers[' + jftState.idx + ']=' + k + '; renderModernJftQuestion();" class="w-full p-3 rounded-xl text-left text-xs font-semibold border ' + (sel ? 'border-sky-400 bg-sky-500/20' : 'theme-subcard theme-border') + '">' + abcd[k] + '. ' + formatJftKana(q.opts[k], true) + '</button>'; }
 
   var nextBtn = jftState.idx < jftState.questions.length - 1
     ? '<button type="button" onclick="jftState.idx++; renderModernJftQuestion();" class="px-3.5 py-2 rounded-xl text-xs font-bold theme-accent-bg">Selanjutnya →</button>'
