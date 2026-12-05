@@ -1347,54 +1347,50 @@
            <!-- ================= TAB 7: SIMULASI UJIAN JLPT ================= -->
             <section id="tab-jlpt" class="tab-content hidden">
 
-                        <!-- SIMULASI UJIAN SETARA JLPT N5 & JFT-BASIC A2 / N4 -->
-            <div id="exam-selector" class="theme-card p-6 rounded-2xl shadow-sm mt-6 space-y-4">
-                <div class="text-center">
-                    <h3 class="text-xl font-bold">🎯 Simulasi Ujian (JLPT / JFT-Basic)</h3>
-                    <p class="text-xs theme-text-muted mt-1">Ujian lengkap 4 sesi (Kosakata, Tata Bahasa & Kaiwa, Choukai, Dokkai) dengan batas waktu otomatis</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button onclick="startMockExam('N5')" class="theme-subcard p-4 text-left rounded-xl border border-emerald-500/40 hover:border-emerald-500 transition">
-                        <div class="font-bold text-emerald-500">Opsi 1: Level N5 (Dasar)</div>
-                        <p class="text-xs theme-text-muted mt-1">30 Soal • 35 Menit • Kosakata, Tata Bahasa Dasar, Choukai & Dokkai</p>
-                    </button>
-                    <button onclick="startMockExam('N4')" class="theme-subcard p-4 text-left rounded-xl border border-indigo-500/40 hover:border-indigo-500 transition">
-                        <div class="font-bold text-indigo-500">Opsi 2: Simulasi Penuh JFT-Basic A2 / N4</div>
-                        <p class="text-xs theme-text-muted mt-1">50 Soal • 60 Menit • 15 Kosakata, 15 Tata Bahasa, 10 Choukai & 10 Dokkai</p>
-                    </button>
-                </div>
-            </div>
+<!-- SIMULASI UJIAN CBT JFT-BASIC MODERN -->
+<div id="exam-selector" class="theme-card p-5 rounded-2xl shadow-sm mt-4 space-y-4 border theme-border">
+  <div class="text-center space-y-1">
+    <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full theme-accent-soft theme-accent-text">
+      Computer-Based Testing (CBT)
+    </span>
+    <h3 class="text-lg sm:text-xl font-extrabold">Simulasi Resmi JFT-Basic</h3>
+    <p class="text-xs theme-text-muted">Standar penilaian Japan Foundation (Skala 10–250 Poin • Batas Lulus ≥ 200)</p>
+  </div>
 
-            <!-- ARENA UJIAN BERLANGSUNG -->
-            <div id="exam-arena" class="hidden theme-card p-5 rounded-2xl shadow-sm mt-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-3">
-                    <div>
-                        <span id="exam-level-badge" class="px-2.5 py-1 text-xs font-bold rounded-full theme-accent-soft">JFT-Basic A2 / N4</span>
-                        <span id="exam-section-label" class="ml-1 text-xs font-semibold theme-text-muted">Sesi 1</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="exam-progress" class="text-xs font-bold">1 / 50</span>
-                        <span id="exam-timer" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-500 font-mono text-xs font-bold">60:00</span>
-                    </div>
-                </div>
+  <!-- Ringkasan 4 Sesi Resmi JFT-Basic -->
+  <div class="grid grid-cols-2 gap-2 text-left">
+    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+      <div class="text-[10px] font-bold theme-accent-text">SESI 1 • 12 SOAL</div>
+      <div class="text-xs font-extrabold mt-0.5">Huruf & Kosakata</div>
+      <div class="text-[10.5px] opacity-75">Kanji rambu, kerja & arti praktis</div>
+    </div>
+    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+      <div class="text-[10px] font-bold theme-accent-text">SESI 2 • 12 SOAL</div>
+      <div class="text-xs font-extrabold mt-0.5">Percakapan & Ekspresi</div>
+      <div class="text-[10.5px] opacity-75">Dialog kantor, klinik & keigo dasar</div>
+    </div>
+    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+      <div class="text-[10px] font-bold theme-accent-text">SESI 3 • 12 SOAL</div>
+      <div class="text-xs font-extrabold mt-0.5">Pendengaran (Choukai)</div>
+      <div class="text-[10.5px] opacity-75">Audio pengumuman & instruksi (2x putar)</div>
+    </div>
+    <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+      <div class="text-[10px] font-bold theme-accent-text">SESI 4 • 14 SOAL</div>
+      <div class="text-xs font-extrabold mt-0.5">Pemahaman Bacaan</div>
+      <div class="text-[10.5px] opacity-75">Pengumuman, memo shift, label & aturan</div>
+    </div>
+  </div>
 
-                <div id="exam-audio-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
-                    <span class="text-xs font-medium">🔊 Dengarkan audio (Maksimal 2x putar):</span>
-                    <button id="exam-play-audio-btn" onclick="playExamAudio()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold shrink-0">Putar Audio (2x)</button>
-                </div>
+  <!-- Tombol Mulai Simulasi -->
+  <button type="button" onclick="startModernJftCbt()"
+    class="w-full py-3.5 px-4 rounded-xl text-sm font-extrabold theme-accent-bg shadow-md hover:opacity-95 active:scale-[0.99] transition">
+    Mulai Simulasi JFT-Basic (50 Soal • 60 Menit)
+  </button>
+</div>
 
-                <div id="exam-question-text" class="text-sm sm:text-base font-semibold leading-relaxed whitespace-pre-line"></div>
-                <div id="exam-options" class="space-y-2"></div>
-
-                <div class="flex justify-between items-center pt-3 border-t theme-border">
-                    <button onclick="abortMockExam()" class="text-xs theme-text-muted hover:text-red-500">✕ Keluar Ujian</button>
-                    <button id="exam-next-btn" onclick="nextExamQuestion()" disabled class="px-4 py-2 rounded-xl theme-accent-bg disabled:opacity-40 text-xs sm:text-sm font-bold">Lanjut →</button>
-                </div>
-            </div>
-
-            <!-- LAYAR HASIL SKOR UJIAN -->
-            <div id="exam-result" class="hidden theme-card p-6 rounded-2xl shadow-sm mt-6 space-y-4"></div>
-        </section>
+              <!-- ARENA UJIAN & HASIL SKOR CBT JFT-BASIC -->
+  <div id="jft-modern-cbt-arena" class="hidden theme-card p-4 sm:p-5 rounded-2xl shadow-sm mt-4 space-y-3 border theme-border"></div>
+</section>
 
                 <!-- TAB 8: BANK KOSAKATA (BAB 1-25 & BAB 26-50, GRID 2 KOLOM) -->
         <section id="tab-daftar" class="tab-content hidden space-y-3">
