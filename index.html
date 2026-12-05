@@ -10792,8 +10792,27 @@ let jftTimerInterval = null;
 
 function formatJftTextWithKana(text, allowKana = true) {
   if (!text) return '';
-  if (allowKana && typeof formatSentenceWithKana === 'function') {
-    return formatSentenceWithKana(text);
+  const kanaBtn = document.getElementById('btnKanaToggle');
+  const isKanaOn = kanaBtn && kanaBtn.textContent.includes('ON');
+  if (!allowKana || !isKanaOn) return text;
+
+  try {
+    if (typeof formatSentenceWithKana === 'function') {
+      const res = formatSentenceWithKana(text);
+      if (typeof res === 'string' && res.trim()) return res;
+    }
+    if (typeof masterData !== 'undefined' && Array.isArray(masterData)) {
+      let out = text;
+      const sorted = [...masterData]
+        .filter(w => w.kanji && w.kana && w.kanji !== w.kana && text.includes(w.kanji))
+        .sort((a, b) => b.kanji.length - a.kanji.length);
+      sorted.forEach(w => {
+        out = out.split(w.kanji).join(`<ruby>${w.kanji}<rt>${w.kana}</rt></ruby>`);
+      });
+      return out;
+    }
+  } catch (e) {
+    console.warn('Kana fallback:', e);
   }
   return text;
 }
