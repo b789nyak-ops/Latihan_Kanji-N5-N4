@@ -7650,237 +7650,6 @@ function buildListeningExamQuestion(level) {
     };
 }
 
-
-function startMockExam(level) {
-  try {
-    const questions = [];
-    const usedPrompts = new Set();
-
-    function addUniqueQuestions(builderFn, count, label) {
-      let attempts = 0;
-      let added = 0;
-      while (added < count && attempts < count * 8) {
-        attempts++;
-        try {
-          const q = builderFn(level);
-          if (q && q.prompt && !usedPrompts.has(q.prompt)) {
-            usedPrompts.add(q.prompt);
-            questions.push(q);
-            added++;
-          }
-        } catch (err) {
-          console.error(`Error pada builder ${label} (${level}):`, err);
-          break;
-        }
-      }
-      // Fallback jika soal unik N4 kurang dari target
-      let fallbackAttempts = 0;
-      while (added < count && fallbackAttempts < count * 3) {
-        fallbackAttempts++;
-        try {
-          const q = builderFn('N5'); // Fallback ke pool N5 jika data N4 habis/error
-          if (q) {
-            questions.push(q);
-            added++;
-          }
-        } catch (e) {
-          break;
-        }
-      }
-    }
-
-    if (level === 'N5') {
-      addUniqueQuestions(buildVocabExamQuestion, 10, 'Vocab');
-      addUniqueQuestions(buildGrammarExamQuestion, 8, 'Grammar');
-      addUniqueQuestions(buildListeningExamQuestion, 6, 'Listening');
-      addUniqueQuestions(buildReadingExamQuestion, 6, 'Reading');
-    } else {
-      addUniqueQuestions(buildVocabExamQuestion, 15, 'Vocab');
-      addUniqueQuestions(buildGrammarExamQuestion, 15, 'Grammar');
-      addUniqueQuestions(buildListeningExamQuestion, 10, 'Listening');
-      addUniqueQuestions(buildReadingExamQuestion, 10, 'Reading');
-    }
-
-    if (questions.length === 0) {
-      alert('Gagal memuat bank soal untuk level ' + level);
-      return;
-    }
-
-    examState = {
-      level,
-      questions,
-      currentIndex: 0,
-      answers: new Array(questions.length).fill(null),
-      audioPlaysLeft: 2,
-      secondsLeft: level === 'N5' ? 35 * 60 : 60 * 60
-    };
-
-    document.getElementById('exam-selector').classList.add('hidden');
-    document.getElementById('exam-result').classList.add('hidden');
-    document.getElementById('exam-arena').classList.remove('hidden');
-    document.getElementById('exam-level-badge').textContent =
-      level === 'N5' ? 'JLPT N5 (30 Soal)' : 'JFT-Basic A2 / N4 (50 Soal)';
-
-    startExamTimer();
-    renderExamQuestion();
-  } catch (fatalErr) {
-    alert('Error memulai ujian: ' + fatalErr.message);
-    console.error(fatalErr);
-  }
-}
-
-function startExamTimer() {
-    clearInterval(examTimerInterval);
-    examTimerInterval = setInterval(() => {
-        if (!examState) return;
-        examState.secondsLeft--;
-        const m = String(Math.floor(examState.secondsLeft / 60)).padStart(2, '0');
-        const s = String(examState.secondsLeft % 60).padStart(2, '0');
-        document.getElementById('exam-timer').textContent = `${m}:${s}`;
-        if (examState.secondsLeft <= 0) finishMockExam();
-    }, 1000);
-}
-
-function renderExamQuestion() {
-    const q = examState.questions[examState.currentIndex];
-    examState.audioPlaysLeft = 2;
-
-    document.getElementById('exam-section-label').textContent = q.section;
-    document.getElementById('exam-progress').textContent = `${examState.currentIndex + 1} / ${examState.questions.length}`;
-   
-    const qEl = document.getElementById('exam-question-text');
-    qEl.innerHTML = q.section.includes('Cara Baca') ? q.prompt : formatSentenceWithKana(q.prompt);
-
-    document.getElementById('exam-next-btn').disabled = true;
-    document.getElementById('exam-next-btn').textContent =
-        examState.currentIndex === examState.questions.length - 1 ? 'Selesai & Lihat Skor ✓' : 'Lanjut →';
-
-
-    const audioBox = document.getElementById('exam-audio-box');
-    if (q.isAudio) {
-        audioBox.classList.remove('hidden');
-        const btn = document.getElementById('exam-play-audio-btn');
-        btn.disabled = false;
-        btn.textContent = `Putar Audio (${examState.audioPlaysLeft}x)`;
-    } else {
-        audioBox.classList.add('hidden');
-    }
-
-    const optContainer = document.getElementById('exam-options');
-    optContainer.innerHTML = '';
-    q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'w-full p-3 text-left rounded-xl border theme-border theme-subcard hover:opacity-90 text-xs sm:text-sm transition';
-        btn.textContent = opt;
-        btn.onclick = () => selectExamOption(opt, btn);
-        optContainer.appendChild(btn);
-    });
-}
-
-function playExamAudio() {
-    const q = examState.questions[examState.currentIndex];
-    if (!q.isAudio || examState.audioPlaysLeft <= 0) return;
-
-    examState.audioPlaysLeft--;
-    const btn = document.getElementById('exam-play-audio-btn');
-    btn.textContent = `Putar Audio (${examState.audioPlaysLeft}x)`;
-    if (examState.audioPlaysLeft === 0) btn.disabled = true;
-
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(q.audioText);
-    utter.lang = 'ja-JP';
-    utter.rate = examState.level === 'N5' ? 0.85 : 1.0;
-    window.speechSynthesis.speak(utter);
-}
-
-function selectExamOption(chosen, clickedBtn) {
-    examState.answers[examState.currentIndex] = chosen;
-    document.querySelectorAll('#exam-options button').forEach(b => {
-        b.classList.remove('theme-accent-bg', 'font-bold');
-        b.classList.add('theme-subcard');
-    });
-    clickedBtn.classList.remove('theme-subcard');
-    clickedBtn.classList.add('theme-accent-bg', 'font-bold');
-    document.getElementById('exam-next-btn').disabled = false;
-}
-
-function nextExamQuestion() {
-    window.speechSynthesis.cancel();
-    if (examState.currentIndex < examState.questions.length - 1) {
-        examState.currentIndex++;
-        renderExamQuestion();
-    } else {
-        finishMockExam();
-    }
-}
-
-function finishMockExam() {
-    clearInterval(examTimerInterval);
-    window.speechSynthesis.cancel();
-
-    let correctCount = 0;
-    const sectionStats = {};
-
-    examState.questions.forEach((q, idx) => {
-        if (!sectionStats[q.section]) sectionStats[q.section] = { right: 0, total: 0 };
-        sectionStats[q.section].total++;
-        if (examState.answers[idx] === q.correct) {
-            correctCount++;
-            sectionStats[q.section].right++;
-        }
-    });
-
-    const total = examState.questions.length;
-    const jftScaledScore = Math.round((correctCount / total) * 250);
-    const passed = examState.level === 'N5' ? (correctCount / total) >= 0.7 : jftScaledScore >= 200;
-
-    let breakdownHtml = Object.entries(sectionStats).map(([sec, st]) =>
-        `<div class="flex justify-between text-xs py-1.5 border-b theme-border"><span>${sec}</span><span class="font-bold">${st.right} / ${st.total}</span></div>`
-    ).join('');
-
-    let reviewHtml = examState.questions.map((q, i) => {
-        const userAns = examState.answers[i] || '(Tidak dijawab)';
-        const isOk = userAns === q.correct;
-        return `
-        <div class="p-3 rounded-xl border ${isOk ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-red-500/40 bg-red-500/10'} text-xs space-y-1">
-            <div class="font-bold">${i + 1}. [${q.section}] ${isOk ? '✅ Benar' : '❌ Salah'}</div>
-            <div class="whitespace-pre-line">${q.prompt}</div>
-            <div>Jawabanmu: <b>${userAns}</b> | Kunci: <b class="text-emerald-500">${q.correct}</b></div>
-            <div class="theme-text-muted">${q.explanation}</div>
-        </div>`;
-    }).join('');
-
-    document.getElementById('exam-arena').classList.add('hidden');
-    const resEl = document.getElementById('exam-result');
-    resEl.classList.remove('hidden');
-    resEl.innerHTML = `
-        <div class="text-center space-y-1">
-            <div class="text-2xl font-extrabold ${passed ? 'text-emerald-500' : 'text-red-500'}">
-                ${passed ? '🎉 LULUS SIMULASI!' : '📚 BELUM LULUS — TERUS LATIHAN!'}
-            </div>
-            <div class="text-xs sm:text-sm font-semibold">
-                Skor Benar: ${correctCount}/${total} (${Math.round((correctCount / total) * 100)}%)
-                ${examState.level === 'N4' ? `• Skor Skala JFT: <b>${jftScaledScore} / 250</b> (Batas Lulus: 200)` : ''}
-            </div>
-        </div>
-        <div class="p-3 rounded-xl theme-subcard">${breakdownHtml}</div>
-        <div class="flex gap-2">
-            <button onclick="startMockExam('${examState.level}')" class="flex-1 py-2.5 rounded-xl theme-accent-bg text-xs font-bold">Ulangi Level ${examState.level}</button>
-            <button onclick="abortMockExam()" class="flex-1 py-2.5 rounded-xl theme-subcard border theme-border text-xs font-bold">Pilih Level Lain</button>
-        </div>
-        <div class="space-y-2 max-h-80 overflow-y-auto pt-2">${reviewHtml}</div>
-    `;
-}
-
-function abortMockExam() {
-    clearInterval(examTimerInterval);
-    window.speechSynthesis.cancel();
-    examState = null;
-    document.getElementById('exam-arena').classList.add('hidden');
-    document.getElementById('exam-result').classList.add('hidden');
-    document.getElementById('exam-selector').classList.remove('hidden');
-}
-
 // Init Awal
 initFlashcard();
 initBunpouDropdown();
@@ -10667,6 +10436,669 @@ function answerIrodoriQuiz(idx, chosen, correct) {
     if (fb) fb.innerHTML = `<span class="text-red-400">Salah! Jawaban: ${correct.meaning} (${correct.kana})</span>`;
   }
 }
+
+// ============================================================
+// SIMULASI UJIAN JFT-BASIC MODERN (CBT 4 SESI • 50 SOAL • SKALA 250)
+// ============================================================
+const JFT_SESSION2_BANK = [
+  {
+    sub: 'Percakapan Tempat Kerja',
+    q: 'A: 「すみません、この書類は今日中に出さなければなりませんか。」\nB: 「いいえ、急ぎませんから、＿＿＿＿。」',
+    opts: ['明日でもいいですよ', '明日出さなければなりません', '今日出してください', 'もう出してしまいました'],
+    ans: 0,
+    exp: 'Karena B menjawab "Tidak, tidak terburu-buru (いいえ、急ぎませんから)", lanjutan paling alami adalah "Besok juga boleh (明日でもいいですよ)".'
+  },
+  {
+    sub: 'Ekspresi Sopan (Keigo Dasar)',
+    q: '上司（じょうし）に手伝ってもらいたいとき、何と言いますか。',
+    opts: ['ちょっと手伝っていただけませんか。', 'ちょっと手伝ってあげましょうか。', 'ちょっと手伝ってやりますよ。', 'ちょっと手伝ってくださいよ。'],
+    ans: 0,
+    exp: 'Untuk meminta bantuan kepada atasan (上司), gunakan bentuk sopan 「～ていただけませんか」.'
+  },
+  {
+    sub: 'Percakapan di Klinik',
+    q: '医者：「風邪ですね。この薬を飲んで、今日はお風呂に＿＿＿＿。」',
+    opts: ['入らないでください', '入らなければなりません', '入ったほうがいいです', '入ってもいいですか'],
+    ans: 0,
+    exp: 'Dokter memberi larangan saat demam/flu: "Jangan mandi berendam hari ini (お風呂に入らないでください)".'
+  },
+  {
+    sub: 'Percakapan di Stasiun',
+    q: '駅員：「この電車は急行ですから、次の駅には＿＿＿＿。」',
+    opts: ['止まりません', '止まります', '止まってください', '止まりましょう'],
+    ans: 0,
+    exp: 'Kereta ekspres (急行) tidak berhenti di stasiun kecil berikutnya: 「止まりません」.'
+  },
+  {
+    sub: 'Saran & Nasihat',
+    q: 'A: 「頭が痛くて、熱もあります。」\nB: 「それはいけませんね。早く病院へ＿＿＿＿。」',
+    opts: ['行ったほうがいいですよ', '行かないほうがいいですよ', '行かなくてもいいですよ', '行ったことがありますよ'],
+    ans: 0,
+    exp: 'Memberi saran medis: "Sebaiknya cepat pergi ke rumah sakit (行ったほうがいいですよ)".'
+  },
+  {
+    sub: 'Izin & Aturan Pabrik',
+    q: '工場で働く前に、必ずヘルメットを＿＿＿＿。',
+    opts: ['かぶらなければなりません', 'かぶらなくてもいいです', 'かぶらないでください', 'かぶったことがあります'],
+    ans: 0,
+    exp: 'Aturan keselamatan wajib (必ず): "Harus memakai helm (かぶらなければなりません)".'
+  },
+  {
+    sub: 'Kabar Angin / Informasi',
+    q: '天気予報によると、明日の午後は雪が＿＿＿＿。',
+    opts: ['降るそうです', '降りたいです', '降ってください', '降るところです'],
+    ans: 0,
+    exp: 'Pola 「～によると、～そうです」 digunakan untuk menyampaikan informasi dari sumber berita/ramalan cuaca.'
+  },
+  {
+    sub: 'Percakapan di Restoran',
+    q: '店員：「いらっしゃいませ。何名様でしょうか。」\n客：「＿＿＿＿。」',
+    opts: ['3人です。禁煙席をお願いします。', '3つください。持ち帰りで。', 'はい、3時に予約しました。', 'いいえ、3回食べました。'],
+    ans: 0,
+    exp: 'Pelayan menanyakan jumlah tamu (何名様), sehingga jawaban tepat adalah jumlah orang beserta pilihan kursi bebas asap rokok.'
+  },
+  {
+    sub: 'Meminta Izin',
+    q: 'A: 「すみません、ここの写真を撮ってもいいですか。」\nB: 「すみません、ここは撮影禁止なので、＿＿＿＿。」',
+    opts: ['ちょっと困ります', 'どうぞ撮ってください', '構いませんよ', 'ぜひお願いします'],
+    ans: 0,
+    exp: 'Menolak permintaan izin secara halus di Jepang menggunakan ungkapan 「ちょっと困ります」 (agak merepotkan / tidak diperbolehkan).'
+  },
+  {
+    sub: 'Rencana & Persiapan',
+    q: '来週の会議のために、資料をコピーして＿＿＿＿。',
+    opts: ['おきます', 'しまいます', 'みます', 'きます'],
+    ans: 0,
+    exp: 'Pola 「～ておきます」 menyatakan tindakan persiapan terlebih dahulu sebelum suatu acara/rapat.'
+  },
+  {
+    sub: 'Kondisi / Pengandaian',
+    q: '機械の使い方が＿＿＿＿、いつでも聞いてくださいね。',
+    opts: ['わからなかったら', 'わからなくて', 'わからないのに', 'わからないから'],
+    ans: 0,
+    exp: 'Bentuk pengandaian 「～たら」: "Kalau tidak mengerti cara pakai mesinnya, silakan bertanya kapan saja".'
+  },
+  {
+    sub: 'Percakapan Telepon',
+    q: 'A: 「もしもし、山田さんはいらっしゃいますか。」\nB: 「申し訳ありません。山田は今席を＿＿＿＿。」',
+    opts: ['外しております', '座っております', '休んであげます', '帰ってしまいます'],
+    ans: 0,
+    exp: 'Ungkapan standar telepon bisnis saat orang yang dicari sedang tidak di mejanya adalah 「席を外しております」.'
+  },
+  {
+    sub: 'Perubahan Kemampuan',
+    q: '毎日練習したので、漢字が少しずつ＿＿＿＿。',
+    opts: ['読めるようになりました', '読むことにしました', '読むところでした', '読んではいけません'],
+    ans: 0,
+    exp: 'Pola 「～ようになりました」 menunjukkan perubahan dari tidak bisa menjadi bisa membaca kanji.'
+  },
+  {
+    sub: 'Penyesalan / Ketidaksengajaan',
+    q: 'すみません、電車が遅れて、約束の時間に＿＿＿＿。',
+    opts: ['遅れてしまいました', '遅れておきました', '遅れてみました', '遅れてあげました'],
+    ans: 0,
+    exp: 'Pola 「～てしまいました」 mengekspresikan penyesalan atas keterlambatan yang tidak diinginkan.'
+  }
+];
+
+const JFT_SESSION3_CHOUKAI = [
+  {
+    sub: 'Pengumuman Stasiun',
+    audio: 'まもなく、2番線に、東京行きの電車がまいります。危ないですから、黄色い点字ブロックまでお下がりください。',
+    q: 'アナウンスを聞いて、客は何をしなければなりませんか。',
+    opts: ['黄色い線の後ろまで下がる', '1番線のホームへ移動する', '電車の中で静かに待つ', '駅員に切符を見せる'],
+    ans: 0,
+    exp: 'Audio: "Kereta tujuan Tokyo segera tiba di jalur 2. Karena berbahaya, harap mundur ke belakang blok kuning (黄色い点字ブロックまでお下がりください)."'
+  },
+  {
+    sub: 'Instruksi Atasan di Pabrik',
+    audio: '田中さん、午後の会議は3時からですが、その前にこの資料を15部コピーして、会議室の机の上に置いておいてください。',
+    q: '田中さんは会議の前に何をしますか。',
+    opts: ['資料を15部コピーして机に置く', '3時に会議室を掃除する', '資料を田中さんに渡す', '会議の時間を変更する'],
+    ans: 0,
+    exp: 'Audio: "Sebelum rapat jam 3 sore, tolong fotokopi materi ini 15 rangkap dan letakkan di atas meja ruang rapat."'
+  },
+  {
+    sub: 'Percakapan di Toko',
+    audio: 'いらっしゃいませ。本日、雨の日サービスで、お弁当が全品100円引きになっております。どうぞご利用ください。',
+    q: '今日、この店では何が安くなっていますか。',
+    opts: ['お弁当', '傘', '飲み物', 'お菓子'],
+    ans: 0,
+    exp: 'Audio: "Layanan hari hujan hari ini, semua jenis bento (お弁当) diskon 100 yen."'
+  },
+  {
+    sub: 'Menanyakan Jadwal',
+    audio: '女：すみません、図書館は何時まで開いていますか。\n男：平日は夜8時までですが、土曜日は夕方5時までです。日曜日は休みです。',
+    q: '土曜日の図書館は何時までですか。',
+    opts: ['夕方5時まで', '夜8時まで', '昼12時まで', '休みです'],
+    ans: 0,
+    exp: 'Audio: "Hari kerja sampai jam 8 malam, sedangkan hari Sabtu sampai jam 5 sore (夕方5時まで)."'
+  },
+  {
+    sub: 'Panggilan Telepon',
+    audio: '男：もしもし、鈴木です。すみませんが、今日、熱があって頭も痛いので、会社を休ませてください。\n女：わかりました。お大事に。',
+    q: '鈴木さんはどうして会社を休みますか。',
+    opts: ['熱があって頭が痛いから', '電車が止まっているから', '家族が病気になったから', '病院の予約があるから'],
+    ans: 0,
+    exp: 'Audio: "Karena demam dan sakit kepala (熱があって頭も痛いので), izin libur kerja hari ini."'
+  },
+  {
+    sub: 'Aturan Pembuangan Sampah',
+    audio: 'このアパートでは、燃えるゴミは火曜日と金曜日の朝8時半までに出してください。ペットボトルは水曜日です。',
+    q: 'ペットボトルはいつ出しますか。',
+    opts: ['水曜日', '火曜日と金曜日', '毎日', '日曜日'],
+    ans: 0,
+    exp: 'Audio: "Sampah bakar Selasa & Jumat pagi, sedangkan botol plastik (ペットボトル) hari Rabu (水曜日)."'
+  },
+  {
+    sub: 'Pemesanan Restoran',
+    audio: '男：すみません、今晩7時から4人で予約したいんですが。\n女：申し訳ございません。7時は満席ですが、8時からなら空いております。\n男：じゃあ、8時からお願いします。',
+    q: '男の人は何時から予約しましたか。',
+    opts: ['8時から', '7時から', '4時から', '予約できなかった'],
+    ans: 0,
+    exp: 'Audio: "Jam 7 penuh, tapi mulai jam 8 kosong. Baik, kalau begitu pesan mulai jam 8 (8時から)."'
+  },
+  {
+    sub: 'Pemberitahuan Gangguan Lift',
+    audio: 'お知らせいたします。本日、点検工事のため、東側のエレベーターが午後1時から3時まで使えません。階段または西側のエレベーターをご利用ください。',
+    q: '午後2時に上の階へ行きたい人はどうしますか。',
+    opts: ['階段か西側のエレベーターを使う', '東側のエレベーターを待つ', '3時まで外で待つ', '工事が終わるまで帰る'],
+    ans: 0,
+    exp: 'Audio: "Lift sisi timur tidak bisa dipakai jam 1–3 siang. Silakan gunakan tangga atau lift sisi barat."'
+  },
+  {
+    sub: 'Percakapan Belanja',
+    audio: '女：このりんご、1個いくらですか。\n男：1個150円ですが、3個まとめて買うと400円になりますよ。\n女：じゃあ、3個ください。',
+    q: '女の人はいくら払いますか。',
+    opts: ['400円', '450円', '150円', '300円'],
+    ans: 0,
+    exp: 'Audio: "1 buah 150 yen, tapi kalau beli 3 buah sekaligus jadi 400 yen. Pembeli membeli 3 buah."'
+  },
+  {
+    sub: 'Instruksi Keselamatan',
+    audio: '作業が終わったら、必ず機械の電源を切って、道具を元の場所に戻してから帰ってください。',
+    q: '帰る前にしなければいけないことは何ですか。',
+    opts: ['電源を切って道具を戻す', '機械を水で洗う', '新しい道具を買う', '電源をつけたままにする'],
+    ans: 0,
+    exp: 'Audio: "Setelah kerja selesai, matikan daya mesin (電源を切って) dan kembalikan peralatan ke tempat semula."'
+  },
+  {
+    sub: 'Pengumuman Cuaca / Topan',
+    audio: '強い台風が近づいています。今夜は風と雨が強くなりますから、不要な外出は控えて、早めにお帰りください。',
+    q: '今夜、気をつけることは何ですか。',
+    opts: ['用事がなければ外に出ない', '海や川へ見に行く', '窓を全部開けておく', '夜遅くまで散歩する'],
+    ans: 0,
+    exp: 'Audio: "Topan kuat mendekat, hindari keluar rumah jika tidak perlu (不要な外出は控えて)."'
+  },
+  {
+    sub: 'Janji Bertemu',
+    audio: '男：明日、駅の改札口の前で10時に会いましょう。\n女：はい。もし遅れそうだったら、メッセージを送りますね。',
+    q: '二人はどこで会いますか。',
+    opts: ['駅の改札口の前', '図書館の入口', '会社の中', 'レストランの前'],
+    ans: 0,
+    exp: 'Audio: "Besok bertemu di depan pintu tiket stasiun (駅の改札口の前) pukul 10."'
+  }
+];
+
+const JFT_SESSION4_DOKKAI = [
+  {
+    docType: 'お知らせ (Pengumuman Perbaikan Air)',
+    docTitle: '【水道工事のお知らせ】',
+    docBody: '日時：12月15日（火）午前9:00 ～ 午後2:00\n場所：さくらアパート全館\n内容：水道管の点検工事のため、上記の時間は水が出ません。\n※トイレも使えませんので、ご注意ください。',
+    q: 'このお知らせを見て、正しいものはどれですか。',
+    opts: ['12月15日の午前10時はトイレが使えない。', '工事は夜9時から始まる。', '1階だけは水を使うことができる。', '工事は2日間行われる。'],
+    ans: 0,
+    exp: 'Pukul 09:00–14:00 air mati dan toilet tidak bisa digunakan, sehingga pukul 10:00 pagi toilet tidak bisa dipakai.'
+  },
+  {
+    docType: '掲示板 (Papan Pengumuman Pabrik)',
+    docTitle: '【食堂からのお知らせ】',
+    docBody: '来週から食堂の営業時間が変わります。\n・昼食：11:30 ～ 13:30（これまでと同じ）\n・夕食：17:30 ～ 19:30（30分早くなります）\n※食券は利用時間の10分前まで買えます。',
+    q: '来週から夕食は何時まで食べられますか。',
+    opts: ['19:30まで', '20:00まで', '13:30まで', '17:30まで'],
+    ans: 0,
+    exp: 'Tertulis jelas pada jadwal baru: Makan malam (夕食) pukul 17:30 – 19:30.'
+  },
+  {
+    docType: 'シフト表・メモ (Memo Jadwal Kerja)',
+    docTitle: '【アルバイトのみなさんへ】',
+    docBody: '来月のシフト希望は、毎月20日までに店長に提出してください。\n急に休む場合は、必ず勤務開始の2時間前までに店へ電話してください。（メールやSNSは不可）',
+    q: '急に仕事を休むとき、どうしなければなりませんか。',
+    opts: ['始まる2時間前までに電話する', '店長にメールを送る', '20日までに紙を出す', '次の日に連絡する'],
+    ans: 0,
+    exp: 'Jika mendadak libur, wajib menelepon toko maksimal 2 jam sebelum jam kerja dimulai (email/SNS tidak diperbolehkan).'
+  },
+  {
+    docType: '案内板 (Papan Informasi Acara)',
+    docTitle: '【外国人向け 日本語教室】',
+    docBody: '毎週日曜日 10:00 ～ 11:30\n場所：市民センター 2階 会議室\n参加費：無料（テキスト代のみ 500円）\n申し込み：不要です。直接会場へ来てください。',
+    q: 'この日本語教室に参加したい人はどうしますか。',
+    opts: ['日曜日の10時に直接会場へ行く', '事前に電話で申し込む', '毎回1,000円を払う', '市民センターの1階で待つ'],
+    ans: 0,
+    exp: 'Pendaftaran tidak diperlukan (申し込み：不要), peserta bisa langsung datang ke lokasi.'
+  },
+  {
+    docType: 'ゴミ出しルール (Panduan Pemilahan Sampah)',
+    docTitle: '【ゴミの分け方・出し方】',
+    docBody: '・燃えるゴミ：月・木（朝8時まで）\n・資源ゴミ（缶・ビン）：第1・第3水曜日\n・粗大ゴミ（大きい家具など）：有料・事前予約が必要\n※ルールを守らないゴミは回収しません。',
+    q: '古い机（大きい家具）を捨てたいとき、どうしますか。',
+    opts: ['お金を払って事前に予約する', '月曜日の朝8時までに出す', '第1水曜日に出す', 'そのままゴミ置き場に置く'],
+    ans: 0,
+    exp: 'Perabot besar masuk kategori 粗大ゴミ (sampah berukuran besar), sehingga berbayar (有料) dan perlu reservasi sebelumnya (事前予約).'
+  },
+  {
+    docType: 'メール (Email dari Rekan Kerja)',
+    docTitle: '件名：明日の歓迎会について',
+    docBody: 'お疲れ様です。佐藤です。\n明日の歓迎会ですが、店の予約が18時から18時半に変更になりました。\n場所は駅前の「さくら居酒屋」で変わりません。\n会費は3,500円です。よろしくお願いします。',
+    q: 'このメールで変わったことは何ですか。',
+    opts: ['始まる時間', '店の場所', '会費の金額', '参加する人'],
+    ans: 0,
+    exp: 'Waktu reservasi berubah dari pukul 18:00 menjadi 18:30 (始まる時間), sedangkan tempat tidak berubah.'
+  },
+  {
+    docType: '注意書き (Label Obat)',
+    docTitle: '【かぜ薬の飲み方】',
+    docBody: '・15才以上：1回 2錠（1日3回、食後30分以内に水で飲む）\n・15才未満：服用しないでください。\n※飲んだ後は、車の運転をしないでください。眠くなることがあります。',
+    q: '20才の人がこの薬を飲むとき、正しいものはどれですか。',
+    opts: ['食事の後に2錠ずつ飲む', '食事の前に3錠飲む', '飲んだ後すぐ車を運転する', '1日に1回だけ飲む'],
+    ans: 0,
+    exp: 'Usia 15 tahun ke atas minum 2 tablet (2錠) per minum, 3 kali sehari setelah makan (食後).'
+  },
+  {
+    docType: 'ポスター (Poster Acara Budaya)',
+    docTitle: '【国際交流フェスティバル】',
+    docBody: '日時：11月3日（祝）10:00 ～ 16:00\n場所：中央公園（雨天中止）\n内容：世界の料理、民族衣装体験、音楽ステージ\n※駐車場がありませんので、電車やバスでお越しください。',
+    q: 'このイベントについて、正しいものはどれですか。',
+    opts: ['雨が降ったら中止になる。', '車で行くのが一番便利だ。', '夜8時まで行われる。', '入場料が高い。'],
+    ans: 0,
+    exp: 'Tercantum keterangan 「雨天中止」 yang berarti acara dibatalkan jika turun hujan.'
+  },
+  {
+    docType: '館内案内 (Aturan Perpustakaan)',
+    docTitle: '【図書館の利用案内】',
+    docBody: '・本は1人10冊まで、2週間借りられます。\n・DVDは2点まで、1週間借りられます。\n・館内での飲食と携帯電話の通話は禁止です。\n・返却は閉館後でも入口の「返却ポスト」に入れられます。',
+    q: '図書館が閉まっているときに本を返したい場合、どうしますか。',
+    opts: ['入口の返却ポストに入れる', '次の日まで家で待つ', '電話をかけて相談する', 'ポストの上に置いておく'],
+    ans: 0,
+    exp: 'Setelah tutup pun buku bisa dikembalikan lewat kotak pengembalian di pintu masuk (入口の「返却ポスト」).'
+  },
+  {
+    docType: '張り紙 (Pemberitahuan Toko)',
+    docTitle: '【臨時休業のお知らせ】',
+    docBody: 'いつもご利用ありがとうございます。\n誠に勝手ながら、店内設備の修理のため、10月12日（月）は臨時休業いたします。\n10月13日（火）からは通常通り営業いたします。',
+    q: '10月12日（月）にこの店はどうなりますか。',
+    opts: ['一日中休みになる', '午後から開く', 'セールを行う', '場所が引っ越す'],
+    ans: 0,
+    exp: '「臨時休業」 berarti tutup sementara pada tanggal 12 Oktober karena perbaikan fasilitas.'
+  },
+  {
+    docType: 'チャット (Pesan Singkat)',
+    docTitle: 'リンさんからのメッセージ',
+    docBody: '「グエンさん、今日の午後、市役所へ住民票を取りに行きますね。パスポートと在留カードは持ちましたか。手数料が300円かかりますから、小銭も忘れないでくださいね。」',
+    q: 'グエンさんが市役所へ持って行くものは何ですか。',
+    opts: ['パスポート・在留カード・300円', '健康保険証と銀行の通帳', '運転免許証と写真2枚', '印鑑と履歴書'],
+    ans: 0,
+    exp: 'Diperlukan paspor, kartu izin tinggal (在留カード), dan uang receh 300 yen untuk biaya administrasi.'
+  },
+  {
+    docType: '看板 (Papan Larangan di Taman)',
+    docTitle: '【公園でのお願い】',
+    docBody: '1. ゴミは各自で持ち帰ってください。\n2. 犬の散歩は必ずリードをつけてください。\n3. 花火やバーベキューは禁止です。\n4. 夜9時以降は大きな声を出さないでください。',
+    q: 'この公園でしてもいいことはどれですか。',
+    opts: ['リードをつけて犬と散歩する', '友達とバーベキューをする', '夜10時に大声で歌う', 'ゴミを公園の隅に置く'],
+    ans: 0,
+    exp: 'Membawa anjing jalan-jalan diperbolehkan asalkan memakai tali kekang (リード).'
+  },
+  {
+    docType: 'レシート・割引券 (Kupon Diskon)',
+    docTitle: '【次回使える 10%OFF クーポン】',
+    docBody: '有効期限：2026年12月31日まで\n※1,000円以上お買い上げの方のみ利用可能。\n※他の割引券との併用はできません。\n※タバコ・お酒・切手は対象外です。',
+    q: 'このクーポンが使えるのはどの買い物ですか。',
+    opts: ['1,500円のお菓子とパンを買うとき', '800円のお弁当を買うとき', '2,000円のビールを買うとき', '他の割引券と一緒に使うとき'],
+    ans: 0,
+    exp: 'Syarat kupon: belanja minimal 1.000 yen, tidak berlaku untuk rokok/alkohol/perangko, dan tidak bisa digabung kupon lain.'
+  },
+  {
+    docType: '求人案内 (Info Lowongan Kerja)',
+    docTitle: '【スタッフ募集】',
+    docBody: '仕事内容：コンビニのレジ・品出し\n時給：1,150円（22時以降は 1,438円）\n時間：17:00 ～ 23:00（週3日からOK）\n条件：日本語で簡単な接客ができる方。交通費支給。',
+    q: 'この仕事について、正しいものはどれですか。',
+    opts: ['夜10時からは時給が高くなる。', '毎日働かなければならない。', '交通費は自分ですべて払う。', '日本語が全く話せなくてもいい。'],
+    ans: 0,
+    exp: 'Setelah pukul 22:00 (夜10時), upah per jam naik dari 1.150 yen menjadi 1.438 yen.'
+  }
+];
+
+let jftCbtState = null;
+let jftTimerInterval = null;
+
+function buildJftModernQuestions() {
+  const shuffleArr = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+  // SESI 1: 12 Soal Huruf & Kosakata (Irodori 01 & 2 + Master Data)
+  const iroPool = typeof IRODORI_KANJI_DATA !== 'undefined' && IRODORI_KANJI_DATA.length >= 12
+    ? shuffleArr(IRODORI_KANJI_DATA)
+    : shuffleArr(masterData.filter(x => x.kanji));
+
+  const s1 = iroPool.slice(0, 12).map((item, idx) => {
+    const isReadingMode = idx % 2 === 0;
+    const distractors = iroPool
+      .filter(x => x.kanji !== item.kanji && x.meaning !== item.meaning)
+      .slice(0, 3);
+    const rawOpts = shuffleArr([item, ...distractors]);
+    if (isReadingMode) {
+      return {
+        session: 1,
+        sessionName: 'Sesi 1: Huruf & Kosakata',
+        sub: `Cara Baca Kanji (${item.book || 'JFT'})`,
+        q: `「${item.kanji}」の読み方はどれですか。\n（意味：${item.meaning}）`,
+        opts: rawOpts.map(o => `${o.kana}（${o.romaji}）`),
+        ans: rawOpts.findIndex(o => o.kanji === item.kanji),
+        exp: `「${item.kanji}」 dibaca 「${item.kana}」 (${item.romaji}) yang berarti "${item.meaning}".`
+      };
+    } else {
+      return {
+        session: 1,
+        sessionName: 'Sesi 1: Huruf & Kosakata',
+        sub: `Makna Kosakata (${item.book || 'JFT'})`,
+        q: `「${item.kanji}（${item.kana}）」の意味はどれですか。`,
+        opts: rawOpts.map(o => o.meaning),
+        ans: rawOpts.findIndex(o => o.kanji === item.kanji),
+        exp: `「${item.kanji}（${item.kana}）」 artinya adalah "${item.meaning}".`
+      };
+    }
+  });
+
+  // SESI 2: 12 Soal Percakapan & Ekspresi
+  const s2 = shuffleArr(JFT_SESSION2_BANK).slice(0, 12).map(x => ({
+    session: 2,
+    sessionName: 'Sesi 2: Percakapan & Ekspresi',
+    ...x
+  }));
+
+  // SESI 3: 12 Soal Choukai (Gabungan bank JFT baru + bank Choukai lama)
+  const legacyChoukai = (typeof choukaiDialogs !== 'undefined' && Array.isArray(choukaiDialogs))
+    ? choukaiDialogs.map(c => ({
+        sub: 'Pendengaran Praktis',
+        audio: c.audioText || '',
+        q: c.q || '音声を聞いて答えてください。',
+        opts: [c.correct, ...(c.wrong || [])].sort(() => Math.random() - 0.5),
+        correctText: c.correct,
+        exp: c.explanation || 'Simak kembali percakapan pada audio.'
+      })).map(x => ({ ...x, ans: x.opts.indexOf(x.correctText) })).filter(x => x.audio && x.opts.length === 4)
+    : [];
+
+  const s3 = shuffleArr([...JFT_SESSION3_CHOUKAI, ...legacyChoukai]).slice(0, 12).map(x => ({
+    session: 3,
+    sessionName: 'Sesi 3: Pendengaran (Choukai)',
+    ...x
+  }));
+
+  // SESI 4: 14 Soal Dokkai (Pengumuman, Memo, Aturan, Chat)
+  const s4 = shuffleArr(JFT_SESSION4_DOKKAI).slice(0, 14).map(x => ({
+    session: 4,
+    sessionName: 'Sesi 4: Pemahaman Bacaan (Dokkai)',
+    ...x
+  }));
+
+  return [...s1, ...s2, ...s3, ...s4];
+}
+
+function startModernJftCbt() {
+  const questions = buildJftModernQuestions();
+  jftCbtState = {
+    questions,
+    answers: new Array(questions.length).fill(null),
+    flags: new Array(questions.length).fill(false),
+    audioPlays: new Array(questions.length).fill(0),
+    idx: 0,
+    secondsLeft: 60 * 60, // 60 menit resmi JFT-Basic
+    showNavGrid: false
+  };
+
+  document.getElementById('exam-selector').classList.add('hidden');
+  const cbtBox = document.getElementById('jft-modern-cbt-arena');
+  if (cbtBox) cbtBox.classList.remove('hidden');
+
+  if (jftTimerInterval) clearInterval(jftTimerInterval);
+  jftTimerInterval = setInterval(() => {
+    if (!jftCbtState) return;
+    jftCbtState.secondsLeft--;
+    if (jftCbtState.secondsLeft <= 0) {
+      finishModernJftCbt(true);
+      return;
+    }
+    const timerEl = document.getElementById('jftCbtTimer');
+    if (timerEl) {
+      const m = String(Math.floor(jftCbtState.secondsLeft / 60)).padStart(2, '0');
+      const s = String(jftCbtState.secondsLeft % 60).padStart(2, '0');
+      timerEl.textContent = `${m}:${s}`;
+    }
+  }, 1000);
+
+  renderModernJftQuestion();
+}
+
+function playJftCbtAudio() {
+  if (!jftCbtState) return;
+  const i = jftCbtState.idx;
+  const q = jftCbtState.questions[i];
+  if (!q || !q.audio) return;
+
+  if (jftCbtState.audioPlays[i] >= 2) {
+    alert('Batas putar audio maksimal 2 kali sudah tercapai (aturan resmi JFT-Basic).');
+    return;
+  }
+  jftCbtState.audioPlays[i]++;
+  if (typeof speakText === 'function') speakText(q.audio);
+  renderModernJftQuestion();
+}
+
+function renderModernJftQuestion() {
+  const box = document.getElementById('jft-modern-cbt-arena');
+  if (!box || !jftCbtState) return;
+
+  const { questions, answers, flags, audioPlays, idx, secondsLeft, showNavGrid } = jftCbtState;
+  const q = questions[idx];
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  const answeredCount = answers.filter(a => a !== null).length;
+
+  const docCardHtml = q.docBody ? `
+    <div class="rounded-2xl border-2 border-sky-500/30 bg-slate-900/70 p-3.5 space-y-1.5 text-left">
+      <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">${q.docType}</span>
+        <span class="text-[10px] opacity-60">Dokumen Bacaan</span>
+      </div>
+      <div class="text-xs sm:text-sm font-extrabold text-amber-300 jp-text">${q.docTitle}</div>
+      <div class="text-xs sm:text-[13px] leading-relaxed whitespace-pre-line jp-text text-slate-100">${q.docBody}</div>
+    </div>
+  ` : '';
+
+  const audioCardHtml = q.audio ? `
+    <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
+      <div>
+        <div class="text-xs font-bold text-amber-400">Audio Choukai (Sisa putar: ${2 - audioPlays[idx]}x)</div>
+        <div class="text-[10.5px] opacity-75">Dengarkan percakapan/pengumuman lalu pilih jawaban.</div>
+      </div>
+      <button type="button" onclick="playJftCbtAudio()" ${audioPlays[idx] >= 2 ? 'disabled' : ''}
+        class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${audioPlays[idx] >= 2 ? 'opacity-40 theme-subcard' : 'bg-amber-500 text-slate-950'}">
+        Putar Audio
+      </button>
+    </div>
+  ` : '';
+
+  const navDrawerHtml = showNavGrid ? `
+    <div class="theme-subcard p-3 rounded-2xl border theme-border space-y-2">
+      <div class="flex items-center justify-between text-[11px] font-bold">
+        <span>Peta Soal CBT (${answeredCount}/${questions.length} Terjawab)</span>
+        <span class="text-amber-400">Kuning = Ditandai</span>
+      </div>
+      <div class="grid grid-cols-10 gap-1">
+        ${questions.map((_, n) => {
+          let cls = 'theme-card opacity-75';
+          if (n === idx) cls = 'ring-2 ring-sky-400 font-extrabold theme-accent-bg';
+          else if (flags[n]) cls = 'bg-amber-500/25 text-amber-300 border border-amber-500/50';
+          else if (answers[n] !== null) cls = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          return `<button type="button" onclick="jftCbtState.idx=${n}; renderModernJftQuestion();" class="py-1 rounded-lg text-[10px] font-bold ${cls}">${n + 1}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  box.innerHTML = `
+    <!-- Top Bar CBT -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b theme-border pb-2.5">
+      <div>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold theme-accent-soft theme-accent-text">${q.sessionName}</span>
+        <div class="text-[11px] opacity-75 mt-0.5">${q.sub}</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="jftCbtState.showNavGrid = !jftCbtState.showNavGrid; renderModernJftQuestion();"
+          class="px-2.5 py-1 rounded-lg theme-subcard border theme-border text-[11px] font-bold">
+          Soal ${idx + 1}/${questions.length}
+        </button>
+        <span id="jftCbtTimer" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 font-mono text-xs font-extrabold">${m}:${s}</span>
+      </div>
+    </div>
+
+    ${navDrawerHtml}
+    ${docCardHtml}
+    ${audioCardHtml}
+
+    <!-- Pertanyaan -->
+    <div class="text-sm sm:text-base font-bold leading-relaxed whitespace-pre-line jp-text pt-1">${q.q}</div>
+
+    <!-- Pilihan Jawaban A-D -->
+    <div class="space-y-2">
+      ${q.opts.map((opt, optIdx) => {
+        const selected = answers[idx] === optIdx;
+        return `
+          <button type="button" onclick="jftCbtState.answers[${idx}] = ${optIdx}; renderModernJftQuestion();"
+            class="w-full p-3 rounded-xl text-left text-xs sm:text-sm font-semibold border transition flex items-center gap-2.5 ${selected ? 'border-sky-400 bg-sky-500/15 text-white' : 'theme-subcard theme-border'}">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? 'theme-accent-bg' : 'theme-card'}">
+              ${String.fromCharCode(65 + optIdx)}
+            </span>
+            <span class="jp-text">${opt}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <!-- Navigasi Bawah CBT -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t theme-border">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="if(confirm('Keluar dari simulasi JFT-Basic?')) exitModernJftCbt();"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold theme-subcard text-red-400">Keluar</button>
+        <button type="button" onclick="jftCbtState.flags[${idx}] = !jftCbtState.flags[${idx}]; renderModernJftQuestion();"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold border ${flags[idx] ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'theme-subcard theme-border'}">
+          ${flags[idx] ? 'Ditandai' : 'Tandai Soal'}
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="if(jftCbtState.idx > 0){ jftCbtState.idx--; renderModernJftQuestion(); }"
+          ${idx === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-xs font-bold theme-subcard ${idx === 0 ? 'opacity-40' : ''}">
+          ← Sebelumnya
+        </button>
+        ${idx < questions.length - 1
+          ? `<button type="button" onclick="jftCbtState.idx++; renderModernJftQuestion();" class="px-3.5 py-2 rounded-xl text-xs font-bold theme-accent-bg">Selanjutnya →</button>`
+          : `<button type="button" onclick="finishModernJftCbt(false)" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">Selesai & Lihat Skor</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function exitModernJftCbt() {
+  if (jftTimerInterval) clearInterval(jftTimerInterval);
+  jftCbtState = null;
+  const box = document.getElementById('jft-modern-cbt-arena');
+  if (box) box.classList.add('hidden');
+  document.getElementById('exam-selector').classList.remove('hidden');
+}
+
+function finishModernJftCbt(isTimeout) {
+  if (!jftCbtState) return;
+  if (!isTimeout) {
+    const unanswered = jftCbtState.answers.filter(a => a === null).length;
+    if (unanswered > 0 && !confirm(`Masih ada ${unanswered} soal belum dijawab. Yakin ingin mengumpulkan ujian sekarang?`)) return;
+  }
+
+  if (jftTimerInterval) clearInterval(jftTimerInterval);
+  const { questions, answers } = jftCbtState;
+
+  let totalCorrect = 0;
+  const sessionStats = { 1: { ok: 0, tot: 0 }, 2: { ok: 0, tot: 0 }, 3: { ok: 0, tot: 0 }, 4: { ok: 0, tot: 0 } };
+
+  questions.forEach((q, i) => {
+    sessionStats[q.session].tot++;
+    if (answers[i] === q.ans) {
+      totalCorrect++;
+      sessionStats[q.session].ok++;
+    }
+  });
+
+  // Konversi ke skala resmi JFT-Basic (10 - 250 poin, batas lulus >= 200)
+  const jftScore = Math.max(10, Math.round((totalCorrect / questions.length) * 250));
+  const passed = jftScore >= 200;
+
+  const box = document.getElementById('jft-modern-cbt-arena');
+  box.innerHTML = `
+    <div class="text-center space-y-2 pb-3 border-b theme-border">
+      <span class="px-3 py-1 rounded-full text-xs font-extrabold ${passed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+        ${passed ? 'LULUS STANDAR JFT-BASIC (合格)' : 'BELUM MENCAPAI BATAS LULUS (不合格)'}
+      </span>
+      <div class="text-4xl font-extrabold">${jftScore} <span class="text-base font-normal opacity-70">/ 250 Poin</span></div>
+      <p class="text-xs opacity-75">Batas Kelulusan Resmi: <strong>200 Poin</strong> • Benar ${totalCorrect} dari ${questions.length} soal</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+        <div class="text-[10px] opacity-70">Sesi 1 • Huruf & Kosakata</div>
+        <div class="text-sm font-extrabold">${sessionStats[1].ok} / ${sessionStats[1].tot} Benar</div>
+      </div>
+      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+        <div class="text-[10px] opacity-70">Sesi 2 • Percakapan</div>
+        <div class="text-sm font-extrabold">${sessionStats[2].ok} / ${sessionStats[2].tot} Benar</div>
+      </div>
+      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+        <div class="text-[10px] opacity-70">Sesi 3 • Choukai</div>
+        <div class="text-sm font-extrabold">${sessionStats[3].ok} / ${sessionStats[3].tot} Benar</div>
+      </div>
+      <div class="theme-subcard p-2.5 rounded-xl border theme-border">
+        <div class="text-[10px] opacity-70">Sesi 4 • Dokkai</div>
+        <div class="text-sm font-extrabold">${sessionStats[4].ok} / ${sessionStats[4].tot} Benar</div>
+      </div>
+    </div>
+
+    <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+      <div class="text-xs font-extrabold uppercase tracking-wider theme-accent-text">Pembahasan Soal</div>
+      ${questions.map((q, i) => {
+        const userAns = answers[i];
+        const isOk = userAns === q.ans;
+        return `
+          <div class="theme-subcard p-3 rounded-xl border ${isOk ? 'border-emerald-500/30' : 'border-rose-500/30'} text-xs space-y-1">
+            <div class="flex items-center justify-between font-bold">
+              <span>No. ${i + 1} (${q.sub})</span>
+              <span class="${isOk ? 'text-emerald-400' : 'text-rose-400'}">${isOk ? 'Benar' : 'Salah'}</span>
+            </div>
+            <div class="jp-text opacity-90">${q.q}</div>
+            <div class="text-[11px] text-emerald-400 font-semibold">Jawaban Benar: ${q.opts[q.ans]}</div>
+            ${!isOk ? `<div class="text-[11px] text-rose-400">Jawaban Kamu: ${userAns !== null ? q.opts[userAns] : '(Kosong)'}</div>` : ''}
+            <div class="text-[11px] opacity-75 pt-1 border-t theme-border">${q.exp}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="exitModernJftCbt()" class="flex-1 py-2.5 rounded-xl text-xs font-bold theme-subcard">Kembali ke Menu Ujian</button>
+      <button type="button" onclick="startModernJftCbt()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold theme-accent-bg">Ulangi Simulasi JFT</button>
+    </div>
+  `;
+}
+
 
 </script>
         
