@@ -10375,9 +10375,19 @@ function startIrodoriQuiz() {
   renderIrodoriQuizQuestion();
 }
 
+function formatIrodoriKana(kanjiText, kanaText) {
+  if (!kanjiText) return '';
+  const kanaBtn = document.getElementById('btnKanaToggle');
+  const isKanaOn = kanaBtn && kanaBtn.textContent.includes('ON');
+  if (isKanaOn && kanaText && kanjiText !== kanaText) {
+    return `<ruby>${kanjiText}<rt>${kanaText}</rt></ruby>`;
+  }
+  return kanjiText;
+}
+
 function renderIrodoriQuizQuestion() {
   const sec = document.getElementById('irodoriQuizSection');
-  if (!sec) return;
+  if (!sec || !irodoriQuizPool.length) return;
   irodoriQuizLocked = false;
 
   if (irodoriQuizIdx >= irodoriQuizPool.length) {
@@ -10387,7 +10397,7 @@ function renderIrodoriQuizQuestion() {
         <div class="text-xs font-bold uppercase tracking-wider theme-accent-text">Selesai</div>
         <div class="text-3xl font-extrabold">${pct}%</div>
         <div class="text-xs opacity-80">Skor Benar: ${irodoriQuizScore} dari ${irodoriQuizPool.length} soal</div>
-        <button type="button" onclick="startIrodoriQuiz()" class="px-5 py-2.5 rounded-xl text-xs font-bold theme-accent-bg">Ulangi Kuis Irodori</button>
+        <button type="button" onclick="startIrodoriQuiz()" class="px-5 py-2.5 rounded-xl text-xs font-bold theme-accent-bg">Ulangi Kuis</button>
       </div>
     `;
     return;
@@ -10400,22 +10410,34 @@ function renderIrodoriQuizQuestion() {
     .slice(0, 3);
   const options = [q, ...distractors].sort(() => Math.random() - 0.5);
 
+  window._currentIroQ = q;
+  window._currentIroOpts = options;
+
+  renderIrodoriQuizBody();
+}
+
+function renderIrodoriQuizBody() {
+  const sec = document.getElementById('irodoriQuizSection');
+  const q = window._currentIroQ;
+  const options = window._currentIroOpts;
+  if (!sec || !q || !options) return;
+
   sec.innerHTML = `
     <div class="theme-subcard rounded-2xl p-4 text-center border theme-border space-y-1">
       <div class="text-[11px] font-bold opacity-75">Soal ${irodoriQuizIdx + 1} / ${irodoriQuizPool.length} • ${q.book}</div>
-      <div class="text-3xl font-extrabold jp-text py-1.5">${q.kanji}</div>
+      <div class="text-3xl font-extrabold jp-text py-1.5">${formatIrodoriKana(q.kanji, q.kana)}</div>
       <div id="irodoriQuizFb" class="text-xs font-bold min-h-[18px]"></div>
     </div>
     <div class="space-y-2">
       ${options.map((opt, idx) => `
-        <button type="button" id="iroOpt_${idx}" onclick='answerIrodoriQuiz(${idx}, ${JSON.stringify(opt)}, ${JSON.stringify(q)})'
+        <button type="button" id="iroOpt_${idx}" onclick="answerIrodoriQuiz(${idx}, ${JSON.stringify(opt).replace(/"/g, '&quot;')}, ${JSON.stringify(q).replace(/"/g, '&quot;')})"
           class="w-full theme-subcard p-3 rounded-xl text-xs font-bold border theme-border text-left transition">
           <div>${opt.meaning}</div>
         </button>
       `).join('')}
     </div>
     <div class="flex justify-end pt-1">
-      <button type="button" id="iroNextBtn" onclick="irodoriQuizIdx++; renderIrodoriQuizQuestion();" class="hidden px-4 py-2 rounded-xl text-xs font-bold theme-accent-bg">Selanjutnya →</button>
+      <button type="button" id="iroNextBtn" onclick="irodoriQuizIdx++; renderIrodoriQuizQuestion();" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold theme-accent-bg">Lanjut →</button>
     </div>
   `;
 }
@@ -10818,12 +10840,17 @@ function formatJftTextWithKana(text, allowKana = true) {
 }
 
 function buildJftModernQuestions(targetSession = 0) {
-  const shuffleArr = (arr) => [...arr].sort(() => Math.random() - 0.5);
+  const shuffleArr = (arr) => Array.isArray(arr) ? [...arr].sort(() => Math.random() - 0.5) : [];
 
   // SESI 1: 12 Soal Huruf & Kosakata (Irodori 01 & 2 + Master Data)
-  const iroPool = typeof IRODORI_KANJI_DATA !== 'undefined' && IRODORI_KANJI_DATA.length >= 12
-    ? shuffleArr(IRODORI_KANJI_DATA)
-    : shuffleArr(masterData.filter(x => x.kanji));
+  const rawIro = (typeof IRODORI_KANJI_DATA !== 'undefined' && Array.isArray(IRODORI_KANJI_DATA))
+    ? IRODORI_KANJI_DATA
+    : [];
+  const rawMaster = (typeof masterData !== 'undefined' && Array.isArray(masterData))
+    ? masterData.filter(x => x && x.kanji && x.kana && x.meaning)
+    : [];
+
+  const iroPool = rawIro.length >= 12 ? shuffleArr(rawIro) : shuffleArr([...rawIro, ...rawMaster]);
 
   const s1 = iroPool.slice(0, 12).map((item, idx) => {
     const isReadingMode = idx % 2 === 0;
@@ -10836,11 +10863,11 @@ function buildJftModernQuestions(targetSession = 0) {
         session: 1,
         sessionName: 'Sesi 1: Huruf & Kosakata',
         sub: `Cara Baca Kanji (${item.book || 'JFT'})`,
-        noKanaPrompt: true, // Jangan tampilkan furigana di soal tebak baca kanji
+        noKanaPrompt: true,
         q: `「${item.kanji}」の読み方はどれですか。\n（意味：${item.meaning}）`,
-        opts: rawOpts.map(o => `${o.kana}（${o.romaji}）`),
-        ans: rawOpts.findIndex(o => o.kanji === item.kanji),
-        exp: `「${item.kanji}」 dibaca 「${item.kana}」 (${item.romaji}) yang berarti "${item.meaning}".`
+        opts: rawOpts.map(o => `${o.kana}${o.romaji ? `（${o.romaji}）` : ''}`),
+        ans: Math.max(0, rawOpts.findIndex(o => o.kanji === item.kanji)),
+        exp: `「${item.kanji}」 dibaca 「${item.kana}」 yang berarti "${item.meaning}".`
       };
     } else {
       return {
@@ -10850,7 +10877,7 @@ function buildJftModernQuestions(targetSession = 0) {
         noKanaPrompt: false,
         q: `「${item.kanji}」の意味はどれですか。`,
         opts: rawOpts.map(o => o.meaning),
-        ans: rawOpts.findIndex(o => o.kanji === item.kanji),
+        ans: Math.max(0, rawOpts.findIndex(o => o.kanji === item.kanji)),
         exp: `「${item.kanji}（${item.kana}）」 artinya adalah "${item.meaning}".`
       };
     }
@@ -10863,17 +10890,23 @@ function buildJftModernQuestions(targetSession = 0) {
     ...x
   }));
 
-  // SESI 3: 12 Soal Choukai (Gabungan bank JFT baru + bank Choukai lama)
-  const legacyChoukai = (typeof choukaiDialogs !== 'undefined' && Array.isArray(choukaiDialogs))
-    ? choukaiDialogs.map(c => ({
-        sub: 'Pendengaran Praktis',
-        audio: c.audioText || '',
-        q: c.q || '音声を聞いて答えてください。',
-        opts: [c.correct, ...(c.wrong || [])].sort(() => Math.random() - 0.5),
-        correctText: c.correct,
-        exp: c.explanation || 'Simak kembali percakapan pada audio.'
-      })).map(x => ({ ...x, ans: x.opts.indexOf(x.correctText) })).filter(x => x.audio && x.opts.length === 4)
-    : [];
+  // SESI 3: 12 Soal Choukai (Gabungan bank JFT baru + bank Choukai lama yang aman)
+  let legacyChoukai = [];
+  if (typeof choukaiDialogs !== 'undefined' && Array.isArray(choukaiDialogs)) {
+    legacyChoukai = choukaiDialogs
+      .filter(c => c && c.audioText && c.correct && Array.isArray(c.wrong) && c.wrong.length >= 3)
+      .map(c => {
+        const opts = shuffleArr([c.correct, ...c.wrong.slice(0, 3)]);
+        return {
+          sub: 'Pendengaran Praktis',
+          audio: c.audioText,
+          q: c.q || '音声を聞いて答えてください。',
+          opts,
+          ans: opts.indexOf(c.correct),
+          exp: c.explanation || 'Simak kembali percakapan pada audio.'
+        };
+      });
+  }
 
   const s3 = shuffleArr([...JFT_SESSION3_CHOUKAI, ...legacyChoukai]).slice(0, 12).map(x => ({
     session: 3,
@@ -11154,7 +11187,7 @@ function finishModernJftCbt(isTimeout) {
   `;
 }
 
-// Otomatis refresh tampilan soal JFT saat tombol "あ Kana: ON/OFF" di header diklik
+// Otomatis refresh tampilan soal JFT & Kuis Irodori saat tombol "あ Kana: ON/OFF" di header diklik
 document.addEventListener('DOMContentLoaded', () => {
   const kanaBtn = document.getElementById('btnKanaToggle');
   if (kanaBtn) {
@@ -11162,6 +11195,10 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         if (jftCbtState && document.getElementById('jft-modern-cbt-arena') && !document.getElementById('jft-modern-cbt-arena').classList.contains('hidden')) {
           renderModernJftQuestion();
+        }
+        const iroSec = document.getElementById('irodoriQuizSection');
+        if (iroSec && !iroSec.classList.contains('hidden') && !irodoriQuizLocked) {
+          renderIrodoriQuizBody();
         }
       }, 30);
     });
